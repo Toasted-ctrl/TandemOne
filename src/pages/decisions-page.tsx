@@ -5,9 +5,9 @@ import { ChatAgentSelector } from '../components/chat-agent-selector'
 import { QuestionDetails } from '../components/decision-agent-details-dialog'
 import { getAgents, type AgentSummary } from '../services/get-agents'
 import { getDecisionAgent, type DecisionAgent } from '../services/get-decision-agent'
+import { getProviderModels, modelName, type ProvidersOffering } from '../services/get-models'
 import { getUser } from '../services/get-user'
 import { runDecision, type DecisionAnswer, type DecisionResult } from '../services/run-decision'
-import { modelDisplayName } from '../utils/model-display-name'
 
 const inputClassName = 'mt-1.5 w-full resize-y rounded-lg border border-ui-700 bg-ui-800 px-3 py-2 text-sm text-ui-50 placeholder-ui-500 outline-none focus:border-ui-500 focus:ring-1 focus:ring-ui-500'
 
@@ -173,6 +173,8 @@ export function DecisionsPage() {
     // May briefly belong to the previous selection while the next one loads
     const [agent, setAgent] = useState<DecisionAgent | null>(null)
     const [loadError, setLoadError] = useState<{ agentId: string; message: string } | null>(null)
+    // Only used to show the model's human name
+    const [offerings, setOfferings] = useState<ProvidersOffering | null>(null)
 
     useEffect(() => {
         getUser().catch(() => navigate('/login', { replace: true }))
@@ -185,6 +187,7 @@ export function DecisionsPage() {
                 console.error(err)
                 setAgents([])
             })
+        getProviderModels().then(setOfferings).catch(console.error)
     }, [])
 
     useEffect(() => {
@@ -243,7 +246,7 @@ export function DecisionsPage() {
                                             <p className="whitespace-pre-wrap text-sm text-ui-300">{currentAgent.description}</p>
                                         )}
                                         <p className="text-xs text-ui-500" title={`${currentAgent.model.provider} / ${currentAgent.model.name}`}>
-                                            {currentAgent.model.provider} / {modelDisplayName(currentAgent.model.name)}
+                                            {currentAgent.model.provider} / {modelName(offerings, currentAgent.model.provider, currentAgent.model.name)}
                                         </p>
                                     </div>
                                     {/* Keyed so switching agents starts with empty inputs for the new state shape */}

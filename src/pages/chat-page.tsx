@@ -5,14 +5,13 @@ import { ChatInput } from "../components/chat-input"
 import { ChatWindow, type Message, type ContentBlock, type ToolBlock } from "../components/chat-window"
 import type { ChatMode } from "../components/chat-mode-toggle"
 import { getAgents, type AgentSummary } from "../services/get-agents"
-import { getProviderModels, type ProvidersOffering } from "../services/get-models"
+import { getProviderModels, modelName, type ProvidersOffering } from "../services/get-models"
 import { getProviderConfiguration, type ProviderConfiguration } from "../services/get-provider-configuration"
 import { getMcps, type Mcp } from "../services/get-mcps"
 import { getModelSampling, type ModelSamplingSupport } from "../services/get-model-sampling"
 import { getPlaygroundAgent, type Agent } from "../services/get-playground-agent"
 import { getUser, type User } from "../services/get-user"
 import { streamAgent, StreamError, type ModelParameters } from "../services/stream-agent"
-import { modelDisplayName } from "../utils/model-display-name"
 
 const GREETINGS: ((name: string) => string)[] = [
     (name) => `Hi ${name}!`,
@@ -63,7 +62,7 @@ function isModelUnavailable(
     model: string,
 ): boolean {
     if (!offerings || !provider || !model) return false
-    const offered = offerings.providers[provider]?.chat_completion.includes(model)
+    const offered = offerings.providers[provider]?.chat_completion.some((m) => m.model_id === model)
     const config = providerConfigs.find((p) => p.name === provider)
     const needsKey = config?.requires_api_key && !config.api_key_configured
     return !offered || !!needsKey
@@ -174,7 +173,7 @@ export function ChatPage() {
     }
 
     const agentName = agents?.find((a) => a.id === agentId)?.name
-    const assistantName = mode === "agent" ? agentName : model ? modelDisplayName(model) : undefined
+    const assistantName = mode === "agent" ? agentName : model ? modelName(offerings, provider, model) : undefined
     const assistantDescription = mode === "agent" && agentDetails?.id === agentId ? agentDetails.description : null
 
     async function handleSend() {

@@ -2,10 +2,9 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { AgentForm } from './agent-form'
 import { getPlaygroundAgent, type Agent, type AgentPayload } from '../services/get-playground-agent'
 import type { Mcp } from '../services/get-mcps'
-import type { ProvidersOffering } from '../services/get-models'
+import { modelName, type ProvidersOffering } from '../services/get-models'
 import type { ProviderConfiguration } from '../services/get-provider-configuration'
 import { updatePlaygroundAgent } from '../services/update-playground-agent'
-import { modelDisplayName } from '../utils/model-display-name'
 
 type AgentDetailsDialogProps = {
     agentId: string
@@ -194,7 +193,7 @@ export function AgentDetailsDialog({ agentId, mcps, offerings, providerConfigs, 
                                 <SectionHeading>Model</SectionHeading>
                                 <p className="text-sm text-ui-300" title={`${agent.model.provider} / ${agent.model.name}`}>
                                     <span className="text-ui-500">{agent.model.provider} / </span>
-                                    {modelDisplayName(agent.model.name)}
+                                    {modelName(offerings, agent.model.provider, agent.model.name)}
                                 </p>
                             </section>
 

@@ -1,13 +1,12 @@
-import type { ManagedExpertise } from './get-admin-models'
+import type { AdminModel, ManagedExpertise } from './get-admin-models'
 import { decisionAgentError } from './get-decision-agent'
 
 export type AdminModelPayload = {
-    model_name: string
+    provider_id: string
     expertise: ManagedExpertise
-}
-
-export type AdminModel = AdminModelPayload & {
-    created_date: string
+    model_id: string
+    name: string
+    is_active?: boolean
 }
 
 export async function addAdminModel(model: AdminModelPayload): Promise<AdminModel> {
@@ -25,7 +24,7 @@ export async function addAdminModel(model: AdminModelPayload): Promise<AdminMode
     )
 
     if (!response.ok) {
-        // Surfaces the API's message, e.g. on a 409 when the model already exists
+        // Surfaces the API's message, e.g. on a 409 when the provider already has the model
         throw await decisionAgentError(response, 'Failed to add model')
     }
 

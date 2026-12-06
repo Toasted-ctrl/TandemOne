@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react"
-import type { ModelCapability, ProvidersOffering } from "../services/get-models"
+import { modelName, type ModelCapability, type ProvidersOffering } from "../services/get-models"
 import type { ProviderConfiguration } from "../services/get-provider-configuration"
-import { modelDisplayName } from "../utils/model-display-name"
 
 type ChatModelSelectorProps = {
     offerings: ProvidersOffering
@@ -65,7 +64,7 @@ export function ChatModelSelector({
                     <path d="M12 2a4 4 0 0 0-4 4v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2h-2V6a4 4 0 0 0-4-4Z" />
                 </svg>
                 {hasSelection ? (
-                    <span className="min-w-0 truncate">{modelDisplayName(selectedModel)}</span>
+                    <span className="min-w-0 truncate">{modelName(offerings, selectedProvider, selectedModel)}</span>
                 ) : (
                     <span className="min-w-0 truncate">Pick model</span>
                 )}
@@ -96,14 +95,14 @@ export function ChatModelSelector({
                                     </div>
                                 ) : (
                                     models.map((m) => {
-                                        const selected = providerName === selectedProvider && m === selectedModel
+                                        const selected = providerName === selectedProvider && m.model_id === selectedModel
                                         return (
                                             <button
-                                                key={m}
+                                                key={m.model_id}
                                                 type="button"
-                                                title={m}
+                                                title={m.model_id}
                                                 onClick={() => {
-                                                    onSelect(providerName, m)
+                                                    onSelect(providerName, m.model_id)
                                                     setOpen(false)
                                                 }}
                                                 className={`
@@ -119,7 +118,7 @@ export function ChatModelSelector({
                                                         <path d="M20 6L9 17l-5-5" />
                                                     </svg>
                                                 )}
-                                                <span className={selected ? "" : "pl-5"}>{modelDisplayName(m)}</span>
+                                                <span className={selected ? "" : "pl-5"}>{m.name}</span>
                                             </button>
                                         )
                                     })

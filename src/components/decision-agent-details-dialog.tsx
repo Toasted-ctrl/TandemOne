@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { DecisionAgentForm } from './decision-agent-form'
 import { getDecisionAgent, type DecisionAgent, type DecisionAgentPayload, type DecisionQuestion } from '../services/get-decision-agent'
-import type { ProvidersOffering } from '../services/get-models'
+import { modelName, type ProvidersOffering } from '../services/get-models'
 import type { ProviderConfiguration } from '../services/get-provider-configuration'
 import { updateDecisionAgent } from '../services/update-decision-agent'
-import { modelDisplayName } from '../utils/model-display-name'
 
 type DecisionAgentDetailsDialogProps = {
     agentId: string
@@ -185,7 +184,7 @@ export function DecisionAgentDetailsDialog({ agentId, offerings, providerConfigs
                                 <SectionHeading>Model</SectionHeading>
                                 <p className="text-sm text-ui-300" title={`${agent.model.provider} / ${agent.model.name}`}>
                                     <span className="text-ui-500">{agent.model.provider} / </span>
-                                    {modelDisplayName(agent.model.name)}
+                                    {modelName(offerings, agent.model.provider, agent.model.name)}
                                 </p>
                             </section>
 
