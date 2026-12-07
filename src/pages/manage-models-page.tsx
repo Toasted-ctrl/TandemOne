@@ -1,6 +1,9 @@
 import { useEffect, useId, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { ActiveSwitch } from '../components/active-switch'
 import { AppHeader } from '../components/app-header'
+import { DeleteButton } from '../components/delete-button'
+import { EditToggleButton } from '../components/edit-toggle-button'
 import { addAdminModel } from '../services/add-admin-model'
 import { deleteAdminModel } from '../services/delete-admin-model'
 import { getAdminModels, type AdminModel, type ManagedExpertise } from '../services/get-admin-models'
@@ -39,31 +42,89 @@ function ModelIcon() {
     )
 }
 
-function ActiveSwitch({ checked, disabled, label, onChange }: {
-    checked: boolean
-    disabled: boolean
-    label: string
-    onChange: (checked: boolean) => void
+function ModelEditForm({ model, deleting, onSave, onCancel, onDelete }: {
+    model: AdminModel
+    deleting: boolean
+    onSave: (update: { name: string; expertise: ManagedExpertise }) => Promise<void>
+    onCancel: () => void
+    onDelete: () => void
 }) {
+    const idPrefix = useId()
+    const [name, setName] = useState(model.name)
+    const [expertise, setExpertise] = useState(model.expertise)
+    const [saving, setSaving] = useState(false)
+
+    const trimmedName = name.trim()
+    const unchanged = trimmedName === model.name && expertise === model.expertise
+    const canSave = trimmedName.length > 0 && !unchanged && !saving && !deleting
+
+    async function handleSubmit(e: React.FormEvent) {
+        e.preventDefault()
+        if (!canSave) return
+        setSaving(true)
+        await onSave({ name: trimmedName, expertise: expertise as ManagedExpertise })
+        setSaving(false)
+    }
+
     return (
-        <button
-            type="button"
-            role="switch"
-            aria-checked={checked}
-            aria-label={label}
-            title={checked ? 'Enabled' : 'Disabled'}
-            disabled={disabled}
-            onClick={() => onChange(!checked)}
-            className={`relative h-5 w-9 shrink-0 cursor-pointer rounded-full transition disabled:pointer-events-none disabled:opacity-50 ${
-                checked ? 'bg-brand-500' : 'bg-ui-700'
-            }`}
-        >
-            <span
-                className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${
-                    checked ? 'translate-x-4' : ''
-                }`}
-            />
-        </button>
+        <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label htmlFor={`${idPrefix}-name`} className="block text-sm font-medium text-ui-300">
+                        Name
+                    </label>
+                    <input
+                        id={`${idPrefix}-name`}
+                        type="text"
+                        value={name}
+                        onChange={e => setName(e.target.value)}
+                        maxLength={MODEL_FIELD_MAX_LENGTH}
+                        autoComplete="off"
+                        className={inputClassName}
+                    />
+                </div>
+                <div>
+                    <label htmlFor={`${idPrefix}-expertise`} className="block text-sm font-medium text-ui-300">
+                        Expertise
+                    </label>
+                    <select
+                        id={`${idPrefix}-expertise`}
+                        value={expertise}
+                        onChange={e => setExpertise(e.target.value)}
+                        className={`${inputClassName} cursor-pointer`}
+                    >
+                        {EXPERTISES.map(x => (
+                            <option key={x.value} value={x.value}>{x.label}</option>
+                        ))}
+                    </select>
+                </div>
+            </div>
+            {expertise !== model.expertise && (
+                <p className="text-xs text-ui-500">
+                    The model will move to the {EXPERTISES.find(x => x.value === expertise)?.label} tab.
+                </p>
+            )}
+            <div className="flex items-center gap-2">
+                <button
+                    type="submit"
+                    disabled={!canSave}
+                    className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-ui-700 bg-ui-800 px-4 py-2 text-sm font-medium text-ui-300 transition hover:border-ui-600 hover:text-ui-50 disabled:pointer-events-none disabled:opacity-50"
+                >
+                    {saving ? 'Saving…' : 'Save changes'}
+                </button>
+                <button
+                    type="button"
+                    onClick={onCancel}
+                    disabled={saving}
+                    className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-ui-400 transition hover:text-ui-50 disabled:pointer-events-none disabled:opacity-50"
+                >
+                    Cancel
+                </button>
+                <DeleteButton onClick={onDelete} disabled={saving || deleting} className="ml-auto">
+                    {deleting ? 'Deleting…' : 'Delete'}
+                </DeleteButton>
+            </div>
+        </form>
     )
 }
 
@@ -87,6 +148,11 @@ export function ManageModelsPage() {
     const [saveError, setSaveError] = useState<string | null>(null)
     const [busyIds, setBusyIds] = useState<Set<string>>(new Set())
     const [rowError, setRowError] = useState<string | null>(null)
+    // The model whose edit panel is open; one at a time
+    const [editingId, setEditingId] = useState<string | null>(null)
+    const [deletingId, setDeletingId] = useState<string | null>(null)
+    // Errors from saving or deleting in the open edit panel, shown inside it
+    const [editError, setEditError] = useState<string | null>(null)
 
     useEffect(() => {
         getUser()
@@ -124,6 +190,7 @@ export function ManageModelsPage() {
         }, { replace: true })
         setSaveError(null)
         setRowError(null)
+        setEditingId(null)
     }
 
     const selectedProviderId = provider?.id ?? ''
@@ -176,18 +243,40 @@ export function ManageModelsPage() {
         }
     }
 
+    function toggleEditing(id: string) {
+        setEditError(null)
+        setEditingId(prev => prev === id ? null : id)
+    }
+
+    async function handleEdit(model: AdminModel, update: { name: string; expertise: ManagedExpertise }) {
+        setEditError(null)
+        setBusy(model.id, true)
+        try {
+            const updated = await updateAdminModel(model.id, update)
+            setModels(prev => (prev ?? []).map(m => m.id === updated.id ? updated : m))
+            setEditingId(null)
+        } catch (err) {
+            setEditError(err instanceof Error ? err.message : 'Update failed')
+        } finally {
+            setBusy(model.id, false)
+        }
+    }
+
     async function handleDelete(model: AdminModel) {
         if (!window.confirm(`Delete "${model.name}" from ${model.provider_name}? It will no longer be available to users or agents. To keep it but block its use, disable it instead. This can't be undone.`)) return
-        setRowError(null)
+        setEditError(null)
         setBusy(model.id, true)
+        setDeletingId(model.id)
         try {
             await deleteAdminModel(model.id)
             setModels(prev => (prev ?? []).filter(m => m.id !== model.id))
+            setEditingId(null)
         } catch (err) {
             // Leave the item in place so the user can retry
-            setRowError(err instanceof Error ? err.message : 'Delete failed')
+            setEditError(err instanceof Error ? err.message : 'Delete failed')
         } finally {
             setBusy(model.id, false)
+            setDeletingId(null)
         }
     }
 
@@ -334,35 +423,45 @@ export function ManageModelsPage() {
                         ) : currentModels.length === 0 ? (
                             <p className="text-xs text-ui-500">No models have been added to this provider yet.</p>
                         ) : (
-                            currentModels.map(model => (
-                                <div key={model.id} className="flex items-center gap-3 rounded-lg border border-ui-800 bg-ui-900 px-4 py-3">
-                                    <ModelIcon />
-                                    <div className={`min-w-0 flex-1 ${model.is_active ? '' : 'opacity-50'}`}>
-                                        <p className="truncate text-sm text-ui-50">{model.name}</p>
-                                        <p className="truncate font-mono text-xs text-ui-600" title={model.model_id}>{model.model_id}</p>
+                            currentModels.map(model => {
+                                const busy = busyIds.has(model.id)
+                                const editing = editingId === model.id
+                                return (
+                                    <div key={model.id} className="rounded-lg border border-ui-800 bg-ui-900">
+                                        <div className="flex items-center gap-3 px-4 py-3">
+                                            <ModelIcon />
+                                            <div className={`min-w-0 flex-1 ${model.is_active ? '' : 'opacity-50'}`}>
+                                                <p className="truncate text-sm text-ui-50">{model.name}</p>
+                                                <p className="truncate font-mono text-xs text-ui-600" title={model.model_id}>{model.model_id}</p>
+                                            </div>
+                                            <ActiveSwitch
+                                                checked={model.is_active}
+                                                disabled={busy}
+                                                label={`Enable ${model.name} on ${model.provider_name}`}
+                                                onChange={checked => handleToggleActive(model, checked)}
+                                            />
+                                            <EditToggleButton
+                                                expanded={editing}
+                                                disabled={busy}
+                                                label={`Edit ${model.name} on ${model.provider_name}`}
+                                                onClick={() => toggleEditing(model.id)}
+                                            />
+                                        </div>
+                                        {editing && (
+                                            <div className="border-t border-ui-800/60 px-4 pb-4 pt-3">
+                                                <ModelEditForm
+                                                    model={model}
+                                                    deleting={deletingId === model.id}
+                                                    onSave={update => handleEdit(model, update)}
+                                                    onCancel={() => setEditingId(null)}
+                                                    onDelete={() => handleDelete(model)}
+                                                />
+                                                {editError && <p className="mt-3 text-xs text-red-400">{editError}</p>}
+                                            </div>
+                                        )}
                                     </div>
-                                    <ActiveSwitch
-                                        checked={model.is_active}
-                                        disabled={busyIds.has(model.id)}
-                                        label={`Enable ${model.name} on ${model.provider_name}`}
-                                        onChange={checked => handleToggleActive(model, checked)}
-                                    />
-                                    <button
-                                        onClick={() => handleDelete(model)}
-                                        disabled={busyIds.has(model.id)}
-                                        aria-label={`Delete ${model.name} from ${model.provider_name}`}
-                                        className="shrink-0 cursor-pointer rounded-md p-1.5 text-ui-500 transition hover:bg-ui-800 hover:text-red-400 disabled:pointer-events-none disabled:opacity-50"
-                                    >
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                            <polyline points="3 6 5 6 21 6" />
-                                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                                            <path d="M10 11v6" />
-                                            <path d="M14 11v6" />
-                                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            ))
+                                )
+                            })
                         )}
                     </div>
                 </div>

@@ -1,3 +1,6 @@
+import type { AdminMcp } from './get-admin-mcps'
+import { decisionAgentError } from './get-decision-agent'
+
 export type McpTransport = 'streamable_http'
 
 export type McpPayload = {
@@ -6,7 +9,7 @@ export type McpPayload = {
     url: string
 }
 
-export async function createAdminMcp(mcp: McpPayload): Promise<void> {
+export async function createAdminMcp(mcp: McpPayload): Promise<AdminMcp> {
     const applicationKey = import.meta.env.VITE_API_KEY
     const response = await fetch(
         `${import.meta.env.VITE_API_BASE_URL}/api/v1/admin/tools/mcp`, {
@@ -21,6 +24,9 @@ export async function createAdminMcp(mcp: McpPayload): Promise<void> {
     )
 
     if (!response.ok) {
-        throw new Error('Failed to add MCP')
+        // Surfaces the API's reason, e.g. a name that's already taken
+        throw await decisionAgentError(response, 'Failed to add MCP')
     }
+
+    return response.json()
 }

@@ -1,14 +1,21 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ActiveSwitch } from '../components/active-switch'
 import { AppHeader } from '../components/app-header'
+import { EditToggleButton } from '../components/edit-toggle-button'
 import { McpForm } from '../components/mcp-form'
 import { createAdminMcp, type McpPayload } from '../services/create-admin-mcp'
 import { deleteAdminMcp } from '../services/delete-admin-mcp'
-import { getMcps, type Mcp } from '../services/get-mcps'
+import { getAdminMcps, type AdminMcp } from '../services/get-admin-mcps'
 import { getUser, isAdmin } from '../services/get-user'
+import { updateAdminMcp } from '../services/update-admin-mcp'
 
 // Matches Tailwind's `sm` breakpoint; the add panel starts expanded on wider screens only
 const WIDE_SCREEN_QUERY = '(min-width: 640px)'
+
+function sortByName(mcps: AdminMcp[]): AdminMcp[] {
+    return [...mcps].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))
+}
 
 function McpIcon() {
     return (
@@ -22,11 +29,17 @@ export function ManageToolsPage() {
     const navigate = useNavigate()
     const [authorized, setAuthorized] = useState(false)
     const [addPanelOpen, setAddPanelOpen] = useState(() => window.matchMedia(WIDE_SCREEN_QUERY).matches)
-    const [mcps, setMcps] = useState<Mcp[]>([])
+    const [mcps, setMcps] = useState<AdminMcp[]>([])
     const [mcpsLoading, setMcpsLoading] = useState(true)
+    const [loadError, setLoadError] = useState(false)
     const [saveError, setSaveError] = useState<string | null>(null)
-    const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set())
-    const [deleteError, setDeleteError] = useState<string | null>(null)
+    const [busyIds, setBusyIds] = useState<Set<string>>(new Set())
+    const [rowError, setRowError] = useState<string | null>(null)
+    // The MCP whose edit form is open; one at a time
+    const [editingId, setEditingId] = useState<string | null>(null)
+    const [deletingId, setDeletingId] = useState<string | null>(null)
+    // Errors from saving or deleting in the open edit panel, shown inside it
+    const [editError, setEditError] = useState<string | null>(null)
 
     useEffect(() => {
         getUser()
@@ -42,42 +55,85 @@ export function ManageToolsPage() {
 
     useEffect(() => {
         if (!authorized) return
-        getMcps()
-            .then(res => setMcps(res.mcps))
-            .catch(() => setMcps([]))
+        getAdminMcps()
+            .then(res => setMcps(sortByName(res.mcps)))
+            .catch(() => setLoadError(true))
             .finally(() => setMcpsLoading(false))
     }, [authorized])
+
+    function setBusy(id: string, busy: boolean) {
+        setBusyIds(prev => {
+            const next = new Set(prev)
+            if (busy) next.add(id)
+            else next.delete(id)
+            return next
+        })
+    }
+
+    function toggleEditing(id: string) {
+        setEditError(null)
+        setEditingId(prev => prev === id ? null : id)
+    }
+
+    function replaceMcp(updated: AdminMcp) {
+        setMcps(prev => sortByName(prev.map(m => m.id === updated.id ? updated : m)))
+    }
 
     async function handleSave(payload: McpPayload): Promise<boolean> {
         setSaveError(null)
         try {
-            await createAdminMcp(payload)
+            const created = await createAdminMcp(payload)
+            setMcps(prev => sortByName([...prev, created]))
         } catch (err) {
             setSaveError(err instanceof Error ? err.message : 'Save failed')
             return false
         }
-        // Reload so the list shows the server-assigned id
-        getMcps().then(res => setMcps(res.mcps)).catch(console.error)
         setAddPanelOpen(false)
         return true
     }
 
-    async function handleDelete(mcp: Mcp) {
-        if (!window.confirm(`Delete the MCP server "${mcp.name}"? Agents using it will lose access to its tools. This can't be undone.`)) return
-        setDeleteError(null)
-        setDeletingIds(prev => new Set(prev).add(mcp.id))
+    async function handleEdit(mcp: AdminMcp, payload: McpPayload): Promise<boolean> {
+        setEditError(null)
+        setBusy(mcp.id, true)
+        try {
+            replaceMcp(await updateAdminMcp(mcp.id, payload))
+            setEditingId(null)
+            return true
+        } catch (err) {
+            setEditError(err instanceof Error ? err.message : 'Update failed')
+            return false
+        } finally {
+            setBusy(mcp.id, false)
+        }
+    }
+
+    async function handleToggleActive(mcp: AdminMcp, isActive: boolean) {
+        setRowError(null)
+        setBusy(mcp.id, true)
+        try {
+            replaceMcp(await updateAdminMcp(mcp.id, { is_active: isActive }))
+        } catch (err) {
+            setRowError(err instanceof Error ? err.message : 'Update failed')
+        } finally {
+            setBusy(mcp.id, false)
+        }
+    }
+
+    async function handleDelete(mcp: AdminMcp) {
+        if (!window.confirm(`Delete the MCP server "${mcp.name}"? Agents using it will lose access to its tools. To keep it but block its use, disable it instead. This can't be undone.`)) return
+        setEditError(null)
+        setBusy(mcp.id, true)
+        setDeletingId(mcp.id)
         try {
             await deleteAdminMcp(mcp.id)
             setMcps(prev => prev.filter(m => m.id !== mcp.id))
+            setEditingId(null)
         } catch (err) {
             // Leave the item in place so the user can retry
-            setDeleteError(err instanceof Error ? err.message : 'Delete failed')
+            setEditError(err instanceof Error ? err.message : 'Delete failed')
         } finally {
-            setDeletingIds(prev => {
-                const next = new Set(prev)
-                next.delete(mcp.id)
-                return next
-            })
+            setBusy(mcp.id, false)
+            setDeletingId(null)
         }
     }
 
@@ -90,7 +146,7 @@ export function ManageToolsPage() {
                 <div className="mx-auto max-w-xl">
                     <h1 className="text-2xl font-bold tracking-tight text-ui-50">Tools</h1>
                     <p className="mt-2 text-sm text-ui-400">
-                        Manage the MCP servers that agents can use as tools.
+                        Manage the MCP servers that agents can use as tools. Disabled servers are hidden from users and skipped by agents that use them.
                     </p>
 
                     <div className="mt-8 rounded-xl border border-ui-800 bg-ui-900">
@@ -119,38 +175,54 @@ export function ManageToolsPage() {
 
                     <div className="mt-6 space-y-2">
                         <h2 className="text-sm font-medium text-ui-400">MCP servers</h2>
-                        {deleteError && <p className="text-xs text-red-400">{deleteError}</p>}
+                        {rowError && <p className="text-xs text-red-400">{rowError}</p>}
                         {mcpsLoading ? (
                             <p className="text-xs text-ui-500">Loading…</p>
+                        ) : loadError ? (
+                            <p className="text-xs text-red-400">Failed to load MCP servers.</p>
                         ) : mcps.length === 0 ? (
                             <p className="text-xs text-ui-500">No MCP servers have been added yet.</p>
                         ) : (
-                            mcps.map(mcp => (
-                                <div
-                                    key={mcp.id}
-                                    className="flex items-center gap-3 rounded-lg border border-ui-800 bg-ui-900 px-4 py-3"
-                                >
-                                    <McpIcon />
-                                    <div className="min-w-0 flex-1">
-                                        <p className="truncate text-sm text-ui-50">{mcp.name}</p>
-                                        <p className="truncate text-xs text-ui-600" title={mcp.id}>{mcp.id.length > 18 ? `${mcp.id.slice(0, 18)}...` : mcp.id}</p>
+                            mcps.map(mcp => {
+                                const busy = busyIds.has(mcp.id)
+                                const editing = editingId === mcp.id
+                                return (
+                                    <div key={mcp.id} className="rounded-lg border border-ui-800 bg-ui-900">
+                                        <div className="flex items-center gap-3 px-4 py-3">
+                                            <McpIcon />
+                                            <div className={`min-w-0 flex-1 ${mcp.is_active ? '' : 'opacity-50'}`}>
+                                                <p className="truncate text-sm text-ui-50">{mcp.name}</p>
+                                                <p className="truncate font-mono text-xs text-ui-600" title={mcp.url}>{mcp.url}</p>
+                                            </div>
+                                            <ActiveSwitch
+                                                checked={mcp.is_active}
+                                                disabled={busy}
+                                                label={`Enable ${mcp.name}`}
+                                                onChange={checked => handleToggleActive(mcp, checked)}
+                                            />
+                                            <EditToggleButton
+                                                expanded={editing}
+                                                disabled={busy}
+                                                label={`Edit ${mcp.name}`}
+                                                onClick={() => toggleEditing(mcp.id)}
+                                            />
+                                        </div>
+                                        {editing && (
+                                            <div className="border-t border-ui-800/60 px-4 pb-4 pt-3">
+                                                <McpForm
+                                                    initial={{ name: mcp.name, transport: mcp.transport, url: mcp.url }}
+                                                    submitLabel="Save changes"
+                                                    onSave={payload => handleEdit(mcp, payload)}
+                                                    onCancel={() => setEditingId(null)}
+                                                    onDelete={() => handleDelete(mcp)}
+                                                    deleting={deletingId === mcp.id}
+                                                />
+                                                {editError && <p className="mt-3 text-xs text-red-400">{editError}</p>}
+                                            </div>
+                                        )}
                                     </div>
-                                    <button
-                                        onClick={() => handleDelete(mcp)}
-                                        disabled={deletingIds.has(mcp.id)}
-                                        aria-label={`Delete ${mcp.name}`}
-                                        className="shrink-0 cursor-pointer rounded-md p-1.5 text-ui-500 transition hover:bg-ui-800 hover:text-red-400 disabled:pointer-events-none disabled:opacity-50"
-                                    >
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                            <polyline points="3 6 5 6 21 6" />
-                                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                                            <path d="M10 11v6" />
-                                            <path d="M14 11v6" />
-                                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            ))
+                                )
+                            })
                         )}
                     </div>
                 </div>

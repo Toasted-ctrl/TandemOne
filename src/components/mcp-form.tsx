@@ -1,8 +1,16 @@
 import { useId, useState } from 'react'
 import type { McpPayload, McpTransport } from '../services/create-admin-mcp'
+import { DeleteButton } from './delete-button'
 
 type McpFormProps = {
+    // Values to edit; the form starts empty when omitted
+    initial?: McpPayload
+    submitLabel?: string
     onSave: (mcp: McpPayload) => Promise<boolean>
+    onCancel?: () => void
+    // Shows a delete button next to the form's actions, e.g. when editing
+    onDelete?: () => void
+    deleting?: boolean
 }
 
 const TRANSPORTS: { value: McpTransport; label: string }[] = [
@@ -29,17 +37,18 @@ function endsWithMcpPath(value: string): boolean {
     }
 }
 
-export function McpForm({ onSave }: McpFormProps) {
+export function McpForm({ initial, submitLabel = 'Save MCP', onSave, onCancel, onDelete, deleting = false }: McpFormProps) {
     const idPrefix = useId()
-    const [name, setName] = useState('')
-    const [transport, setTransport] = useState<McpTransport>('streamable_http')
-    const [url, setUrl] = useState('')
+    const [name, setName] = useState(initial?.name ?? '')
+    const [transport, setTransport] = useState<McpTransport>(initial?.transport ?? 'streamable_http')
+    const [url, setUrl] = useState(initial?.url ?? '')
     const [saving, setSaving] = useState(false)
 
     const trimmedUrl = url.trim()
     const urlInvalid = trimmedUrl.length > 0 && !isHttpUrl(trimmedUrl)
     const urlHasMcpPath = transport === 'streamable_http' && !urlInvalid && endsWithMcpPath(trimmedUrl)
-    const canSave = name.trim().length > 0 && trimmedUrl.length > 0 && !urlInvalid && !urlHasMcpPath
+    const unchanged = !!initial && name.trim() === initial.name && transport === initial.transport && trimmedUrl === initial.url
+    const canSave = name.trim().length > 0 && trimmedUrl.length > 0 && !urlInvalid && !urlHasMcpPath && !unchanged
 
     async function handleSave() {
         if (!canSave) return
@@ -48,7 +57,8 @@ export function McpForm({ onSave }: McpFormProps) {
         const saved = await onSave({ name: name.trim(), transport, url: trimmedUrl })
         setSaving(false)
 
-        if (saved) {
+        // When editing, the parent closes the form instead
+        if (saved && !initial) {
             setName('')
             setTransport('streamable_http')
             setUrl('')
@@ -124,8 +134,23 @@ export function McpForm({ onSave }: McpFormProps) {
                         <polyline points="17 21 17 13 7 13 7 21" />
                         <polyline points="7 3 7 8 15 8" />
                     </svg>
-                    {saving ? 'Saving…' : 'Save MCP'}
+                    {saving ? 'Saving…' : submitLabel}
                 </button>
+                {onCancel && (
+                    <button
+                        type="button"
+                        onClick={onCancel}
+                        disabled={saving}
+                        className="cursor-pointer rounded-xl px-4 py-2.5 text-sm font-medium text-ui-400 transition hover:text-ui-50 disabled:pointer-events-none disabled:opacity-50"
+                    >
+                        Cancel
+                    </button>
+                )}
+                {onDelete && (
+                    <DeleteButton onClick={onDelete} disabled={saving || deleting} className="ml-auto">
+                        {deleting ? 'Deleting…' : 'Delete'}
+                    </DeleteButton>
+                )}
             </div>
         </div>
     )

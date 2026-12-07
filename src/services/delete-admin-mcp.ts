@@ -1,3 +1,5 @@
+import { decisionAgentError } from './get-decision-agent'
+
 export async function deleteAdminMcp(mcpId: string): Promise<void> {
     const applicationKey = import.meta.env.VITE_API_KEY
     const params = new URLSearchParams({ mcp_id: mcpId })
@@ -12,6 +14,6 @@ export async function deleteAdminMcp(mcpId: string): Promise<void> {
     )
 
     if (!response.ok) {
-        throw new Error('Failed to delete MCP')
+        throw await decisionAgentError(response, 'Failed to delete MCP')
     }
 }
