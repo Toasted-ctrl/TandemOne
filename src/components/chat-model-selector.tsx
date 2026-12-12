@@ -87,7 +87,7 @@ export function ChatModelSelector({
                                 </div>
                                 {needsKey ? (
                                     <div className="px-3 py-1.5 pl-8 text-xs text-ui-600 italic">
-                                        API key required
+                                        No API key set up yet
                                     </div>
                                 ) : models.length === 0 ? (
                                     <div className="px-3 py-1.5 pl-8 text-xs text-ui-600 italic">

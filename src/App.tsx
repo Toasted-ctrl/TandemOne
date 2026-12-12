@@ -4,8 +4,8 @@ import { ChatPage } from './pages/chat-page'
 import { DecisionsPage } from './pages/decisions-page'
 import { LoginPage } from './pages/login-page'
 import { SettingsPage } from './pages/settings-page'
-import { SettingsKeysPage } from './pages/settings-keys-page'
 import { SettingsPersonalPage } from './pages/settings-personal-page'
+import { SettingsUsagePage } from './pages/settings-usage-page'
 import { MyDocumentsPage } from './pages/my-documents-page'
 import { PlaygroundPage } from './pages/playground-page'
 import { TermsPage } from './pages/terms-page'
@@ -13,6 +13,7 @@ import { PrivacyPage } from './pages/privacy-page'
 import { ManageToolsPage } from './pages/manage-tools-page'
 import { ManageModelsPage } from './pages/manage-models-page'
 import { ManageProvidersPage } from './pages/manage-providers-page'
+import { ManageKeysPage } from './pages/manage-keys-page'
 import { getUser } from './services/get-user'
 
 function AuthRedirect() {
@@ -40,14 +41,15 @@ function App() {
                 <Route path="/chat" element={<ChatPage />} />
                 <Route path="/decisions" element={<DecisionsPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
-                <Route path="/settings/keys" element={<SettingsKeysPage />} />
                 <Route path="/settings/personal" element={<SettingsPersonalPage />} />
+                <Route path="/settings/usage" element={<SettingsUsagePage />} />
                 <Route path="/my-documents" element={<MyDocumentsPage />} />
                 <Route path="/playground" element={<PlaygroundPage />} />
                 <Route path="/manage" element={<Navigate to="/manage/tools" replace />} />
                 <Route path="/manage/tools" element={<ManageToolsPage />} />
                 <Route path="/manage/models" element={<ManageModelsPage />} />
                 <Route path="/manage/providers" element={<ManageProvidersPage />} />
+                <Route path="/manage/keys" element={<ManageKeysPage />} />
             </Routes>
         </BrowserRouter>
     )

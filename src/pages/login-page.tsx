@@ -24,7 +24,7 @@ const iconProps = {
 const features: Feature[] = [
     {
         title: "Any model, one place",
-        description: "Chat with models from multiple providers using your own API keys.",
+        description: "Chat with models from multiple providers, all in one place.",
         icon: (
             <svg {...iconProps}>
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />

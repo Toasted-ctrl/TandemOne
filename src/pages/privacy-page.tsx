@@ -1,6 +1,6 @@
 import { LegalPage, type LegalSection } from "../components/legal-page"
 
-const LAST_UPDATED = "October 15, 2026"
+const LAST_UPDATED = "December 12, 2026"
 
 const sections: LegalSection[] = [
     {
@@ -16,8 +16,8 @@ const sections: LegalSection[] = [
         body: "We store the content you create or upload so the Service can work: chat messages, uploaded documents, saved memories, skills and agent configurations. Uploaded documents, memories and skill descriptions are processed into a searchable index so your models and agents can retrieve them.",
     },
     {
-        title: "4. API keys",
-        body: "If you add API keys for AI providers, they are stored on our servers and used only to send requests to those providers on your behalf. We do not use your keys for any other purpose.",
+        title: "4. Usage records",
+        body: "Each time a model or agent answers you, we record which model was used, the conversation it belongs to, the number of tokens processed, the resulting cost and when it happened, linked to your account. These records do not contain your messages. We use them to track the cost of the Service and to apply any spending limit an administrator has set for your account.",
     },
     {
         title: "5. Sharing with AI providers and tools",

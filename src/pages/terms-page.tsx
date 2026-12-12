@@ -1,6 +1,6 @@
 import { LegalPage, type LegalSection } from "../components/legal-page"
 
-const LAST_UPDATED = "October 15, 2026"
+const LAST_UPDATED = "December 12, 2026"
 
 const sections: LegalSection[] = [
     {
@@ -20,8 +20,8 @@ const sections: LegalSection[] = [
         body: "You keep ownership of the messages, files, memories, skills and agents you create or upload. You grant us the limited permission needed to store, process and transmit that content in order to operate the Service, including sending it to the AI providers you choose to use.",
     },
     {
-        title: "5. API keys and third-party providers",
-        body: "The Service connects to third-party AI model providers and tools, some using API keys you supply. Your use of those providers is subject to their own terms and pricing, and you are responsible for any charges incurred with your keys.",
+        title: "5. Third-party providers and usage limits",
+        body: "The Service connects to third-party AI model providers and tools using API keys managed by the Service's administrators; you do not need to supply your own. Your use of those providers through the Service is also subject to their terms. We record the cost of your use of models and agents, and an administrator may set a monthly spending limit on your account. Once the limit is reached, requests to models and agents are refused until the next calendar month (UTC) or until the limit is changed.",
     },
     {
         title: "6. AI-generated output",
