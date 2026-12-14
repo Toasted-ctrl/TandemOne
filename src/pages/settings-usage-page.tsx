@@ -12,6 +12,8 @@ const usdFormatter = new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 4,
 })
 
+const tokenFormatter = new Intl.NumberFormat("en-US")
+
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
@@ -35,6 +37,18 @@ function LimitBadge({ hasLimit, spendDisabled }: { hasLimit: boolean; spendDisab
         <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${className}`}>
             {label}
         </span>
+    )
+}
+
+function TokenStat({ label, value }: { label: string; value: number }) {
+    return (
+        // Mobile: one compact row (label left, value right); sm+: stacked tile in a 3-column grid
+        <div className="flex items-baseline justify-between gap-3 rounded-lg border border-ui-800 bg-ui-950/40 px-3 py-2 sm:block sm:py-2.5">
+            <div className="text-xs text-ui-500">{label}</div>
+            <div className="text-sm font-semibold tabular-nums text-ui-100 sm:mt-1 sm:text-base">
+                {tokenFormatter.format(value)}
+            </div>
+        </div>
     )
 }
 
@@ -76,8 +90,13 @@ export function SettingsUsagePage() {
                     Usage statistics
                 </h1>
                 <p className="mt-2 text-sm text-ui-400">
-                    Your spend for the current month.
+                    Your spend and token usage for the current month.
                 </p>
+                {spend && (
+                    <p className="mt-1 text-xs text-ui-500">
+                        {formatPeriod(spend.usage.from_date, spend.usage.to_date)}
+                    </p>
+                )}
 
                 {error ? (
                     <div className="mt-8 rounded-xl border border-red-500/30 bg-red-500/10 px-5 py-4 text-sm text-red-300">
@@ -86,15 +105,11 @@ export function SettingsUsagePage() {
                 ) : !spend ? (
                     <div className="mt-8 text-sm text-ui-500">Loading usage...</div>
                 ) : (
+                    <>
                     <div className="mt-8 rounded-xl border border-ui-800 bg-ui-900 px-5 py-5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                                <span className="text-sm text-ui-400">Current month</span>
-                                <LimitBadge hasLimit={hasLimit} spendDisabled={spendDisabled} />
-                            </div>
-                            <span className="text-xs text-ui-500">
-                                {formatPeriod(spend.usage.from_date, spend.usage.to_date)}
-                            </span>
+                        <div className="flex items-center gap-2">
+                            <span className="text-sm text-ui-400">Spend</span>
+                            <LimitBadge hasLimit={hasLimit} spendDisabled={spendDisabled} />
                         </div>
 
                         <div className="mt-3 flex flex-wrap items-baseline gap-2">
@@ -142,6 +157,19 @@ export function SettingsUsagePage() {
                             </>
                         )}
                     </div>
+
+                    <div className="mt-4 rounded-xl border border-ui-800 bg-ui-900 px-5 py-5">
+                        <span className="text-sm text-ui-400">Tokens used</span>
+                        <div className="mt-3 text-3xl font-bold tracking-tight tabular-nums text-ui-50">
+                            {tokenFormatter.format(spend.usage.total_token_count)}
+                        </div>
+                        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                            <TokenStat label="Input" value={spend.usage.input_token_count} />
+                            <TokenStat label="Cache read" value={spend.usage.cache_read_token_count} />
+                            <TokenStat label="Output" value={spend.usage.output_token_count} />
+                        </div>
+                    </div>
+                    </>
                 )}
             </div>
             </div>

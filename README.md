@@ -14,14 +14,15 @@ Mobile browsers are the primary target: every page is designed to work well on a
 - **Web search** — opt-in per conversation; off by default and clearly highlighted when enabled.
 - **My documents** — upload files (PDF, DOCX, TXT, MD, CSV) or save text memories to a personal vector store for retrieval.
 - **Skills** — write reusable instructions for your models and agents. Skill descriptions are indexed so they can be discovered through vector search, and instructions can be edited in place.
-- **Manage (admins only)** — admins get an extra Manage section in the navigation, with four pages:
+- **Manage (admins only)** — admins get an extra Manage section in the navigation, with five pages:
   - **Models** — choose which models users can pick, in two tabs: Chat completion (for chat and chat agents) and System One (for decision agents). Admins add a model to a provider with its model ID (exactly as the provider expects it) and a human-friendly name, which is what users see. Each model has a switch to disable it without removing it, and an edit button that opens a panel to rename it, move it to the other expertise, or delete it after a confirmation. Pick a provider at the top to see and add its models; they're listed alphabetically by name. As in the Playground, the add panel starts collapsed on small screens.
   - **Providers** — list the configured providers with their base URL, connection type, hosting and whether they need an API key. Admins add a provider (name, base URL, connection type, internal or external, API key required or not, and an optional MAC address) and delete one after a confirmation.
   - **API Keys** — set the API key for each provider that needs one. Keys are shared by all users and stored encrypted, so users no longer bring their own. Each provider shows whether it has a key, with the first characters and the expiry date of a configured key. A key is added with an expiry of 30, 90, 180 or 365 days; a new key can be added once the current one expires.
+  - **User Spend** — set a user's monthly spend limit. Look a user up by email address to see their accounts, one for each client they sign in through. Each account is listed with its client name, user ID (shortened on small screens) and a colour-coded client type: web app, CLI or service account. Each account has its own limit: open it to see the current limit, then enter an amount in USD and choose whether it's enforced. Users without a configured limit can't spend at all, and a $0 limit has the same effect.
   - **Tools** — list the MCP servers available to agents, alphabetically with their URL, and add new ones (name, transport and URL). Each server has a switch to disable it without removing it (disabled servers are hidden from users and skipped by agents that use them), and an edit button that opens a panel to change its name, transport or URL, or delete it after a confirmation. Streamable HTTP servers are added by their base URL, without `/mcp` at the end.
 
   The section is hidden from other users, and the API checks admin rights itself.
-- **Settings** — view your account details, check your usage, and pick a light, dark, funky, terminal or system theme. Usage statistics shows what you've spent this calendar month (UTC) and whether you have a monthly spend limit. With a limit, you also see how much of it you've used and how much is left. If your limit is $0, the page tells you that spending is disabled and to contact your Administrator.
+- **Settings** — view your account details, check your usage, and pick a light, dark, funky, terminal or system theme. Usage statistics shows what you've spent this calendar month (UTC), how many tokens you've used (broken down into input, cache read and output), and whether you have a monthly spend limit. With a limit, you also see how much of it you've used and how much is left. If your limit is $0, the page tells you that spending is disabled and to contact your Administrator.
 - **Google login** — authentication via Google OAuth.
 
 <table>
@@ -39,7 +40,7 @@ Mobile browsers are the primary target: every page is designed to work well on a
     <th>Usage statistics</th>
   </tr>
   <tr>
-    <td><img src="images/SETTINGS_USAGE_INSIGHTS.png" alt="Usage statistics showing this month's spend and no spend limit" width="250"></td>
+    <td><img src="images/SETTINGS_USAGE.png" alt="Usage statistics showing this month's spend with no spend limit, and tokens used broken down into input, cache read and output" width="250"></td>
   </tr>
 </table>
 
