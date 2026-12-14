@@ -14,6 +14,7 @@ import { ManageToolsPage } from './pages/manage-tools-page'
 import { ManageModelsPage } from './pages/manage-models-page'
 import { ManageProvidersPage } from './pages/manage-providers-page'
 import { ManageKeysPage } from './pages/manage-keys-page'
+import { ManageSpendPage } from './pages/manage-spend-page'
 import { getUser } from './services/get-user'
 
 function AuthRedirect() {
@@ -50,6 +51,7 @@ function App() {
                 <Route path="/manage/models" element={<ManageModelsPage />} />
                 <Route path="/manage/providers" element={<ManageProvidersPage />} />
                 <Route path="/manage/keys" element={<ManageKeysPage />} />
+                <Route path="/manage/spend" element={<ManageSpendPage />} />
             </Routes>
         </BrowserRouter>
     )
