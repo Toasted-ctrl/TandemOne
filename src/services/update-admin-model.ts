@@ -1,4 +1,4 @@
-import type { AdminModel, ManagedExpertise } from './get-admin-models'
+import type { AdminModel, ManagedExpertise, ModelPricing } from './get-admin-models'
 import { decisionAgentError } from './get-decision-agent'
 
 // Omitted fields are left unchanged
@@ -6,6 +6,8 @@ export type AdminModelUpdate = {
     name?: string
     expertise?: ManagedExpertise
     is_active?: boolean
+    // Replaces all pricing fields at once
+    pricing?: ModelPricing
 }
 
 export async function updateAdminModel(id: string, update: AdminModelUpdate): Promise<AdminModel> {

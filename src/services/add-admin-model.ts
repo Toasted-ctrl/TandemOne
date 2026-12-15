@@ -1,4 +1,4 @@
-import type { AdminModel, ManagedExpertise } from './get-admin-models'
+import type { AdminModel, ManagedExpertise, ModelPricing } from './get-admin-models'
 import { decisionAgentError } from './get-decision-agent'
 
 export type AdminModelPayload = {
@@ -7,6 +7,8 @@ export type AdminModelPayload = {
     model_id: string
     name: string
     is_active?: boolean
+    // Required by the API, also for models that aren't billed (send zeros)
+    pricing: ModelPricing
 }
 
 export async function addAdminModel(model: AdminModelPayload): Promise<AdminModel> {

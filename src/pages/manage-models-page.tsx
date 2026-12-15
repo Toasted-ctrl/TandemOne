@@ -6,10 +6,10 @@ import { DeleteButton } from '../components/delete-button'
 import { EditToggleButton } from '../components/edit-toggle-button'
 import { addAdminModel } from '../services/add-admin-model'
 import { deleteAdminModel } from '../services/delete-admin-model'
-import { getAdminModels, type AdminModel, type ManagedExpertise } from '../services/get-admin-models'
+import { getAdminModels, type AdminModel, type ManagedExpertise, type ModelPricing, type PricingCurrency } from '../services/get-admin-models'
 import { getAdminProviders, type AdminProvider } from '../services/get-admin-providers'
 import { getUser, isAdmin } from '../services/get-user'
-import { updateAdminModel } from '../services/update-admin-model'
+import { updateAdminModel, type AdminModelUpdate } from '../services/update-admin-model'
 
 // Matches the API's max length for a model id and name
 const MODEL_FIELD_MAX_LENGTH = 255
@@ -32,6 +32,169 @@ function compareModels(a: AdminModel, b: AdminModel): number {
 
 const inputClassName = 'mt-1.5 w-full rounded-lg border border-ui-700 bg-ui-800 px-3 py-2 text-sm text-ui-50 placeholder-ui-500 outline-none focus:border-ui-500 focus:ring-1 focus:ring-ui-500'
 
+const CURRENCIES: PricingCurrency[] = ['USD', 'EUR']
+
+// Ollama models aren't priced. The API still requires pricing on
+// create, and recording usage fails for a model without any, so these get an explicit zero price.
+const FREE_PRICING: ModelPricing = {
+    currency_code: 'USD',
+    ppm_input_tokens: '0',
+    ppm_cache_read_tokens: '0',
+    ppm_output_token: '0',
+}
+
+function isPriced(provider: AdminProvider | null | undefined): boolean {
+    return provider?.langchain_con !== 'ChatOllama'
+}
+
+// The pricing inputs as typed; prices are per million tokens
+type PricingDraft = {
+    currency: PricingCurrency
+    input: string
+    cacheRead: string
+    output: string
+}
+
+const EMPTY_PRICING_DRAFT: PricingDraft = { currency: 'USD', input: '', cacheRead: '', output: '' }
+
+function pricingToDraft(pricing: ModelPricing | null): PricingDraft {
+    if (!pricing) return EMPTY_PRICING_DRAFT
+    return {
+        currency: pricing.currency_code,
+        input: pricing.ppm_input_tokens,
+        cacheRead: pricing.ppm_cache_read_tokens,
+        output: pricing.ppm_output_token,
+    }
+}
+
+// A non-negative decimal such as "3", "0.30" or ".5"; null when empty or invalid
+function parsePrice(value: string): string | null {
+    const trimmed = value.trim()
+    return /^(\d+\.?\d*|\.\d+)$/.test(trimmed) ? trimmed : null
+}
+
+function isPricingDraftEmpty(draft: PricingDraft): boolean {
+    return !draft.input.trim() && !draft.cacheRead.trim() && !draft.output.trim()
+}
+
+// Null unless every price is filled in and valid
+function draftToPricing(draft: PricingDraft): ModelPricing | null {
+    const input = parsePrice(draft.input)
+    const cacheRead = parsePrice(draft.cacheRead)
+    const output = parsePrice(draft.output)
+    if (input === null || cacheRead === null || output === null) return null
+    return {
+        currency_code: draft.currency,
+        ppm_input_tokens: input,
+        ppm_cache_read_tokens: cacheRead,
+        ppm_output_token: output,
+    }
+}
+
+// Compares by value, so "3" equals "3.00"
+function samePricing(a: ModelPricing | null, b: ModelPricing | null): boolean {
+    if (!a || !b) return a === b
+    return a.currency_code === b.currency_code
+        && Number(a.ppm_input_tokens) === Number(b.ppm_input_tokens)
+        && Number(a.ppm_cache_read_tokens) === Number(b.ppm_cache_read_tokens)
+        && Number(a.ppm_output_token) === Number(b.ppm_output_token)
+}
+
+const priceFormatters = new Map<PricingCurrency, Intl.NumberFormat>()
+
+// Up to 6 decimals, as per-million prices like 0.075 are common
+function formatPrice(value: string, currency: PricingCurrency): string {
+    let formatter = priceFormatters.get(currency)
+    if (!formatter) {
+        formatter = new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 6 })
+        priceFormatters.set(currency, formatter)
+    }
+    return formatter.format(Number(value))
+}
+
+function PricingSummary({ model, priced }: { model: AdminModel; priced: boolean }) {
+    if (!priced) return null
+    const { pricing } = model
+    if (!pricing) {
+        return <p className="text-xs text-amber-400">No pricing set</p>
+    }
+    const c = pricing.currency_code
+    const prices = [
+        { label: 'in', value: pricing.ppm_input_tokens },
+        { label: 'cache', value: pricing.ppm_cache_read_tokens },
+        { label: 'out', value: pricing.ppm_output_token },
+    ]
+    // Wraps between prices rather than truncating, so narrow screens still show all three.
+    // "Per million tokens" is noted once above the list.
+    return (
+        <p className="flex flex-wrap gap-x-2 text-xs text-ui-500">
+            {prices.map(({ label, value }) => (
+                <span key={label} className="whitespace-nowrap">
+                    {formatPrice(value, c)} <span className="text-ui-600">{label}</span>
+                </span>
+            ))}
+        </p>
+    )
+}
+
+function PricingFields({ draft, onChange }: {
+    draft: PricingDraft
+    onChange: (draft: PricingDraft) => void
+}) {
+    const idPrefix = useId()
+    const prices: { key: 'input' | 'cacheRead' | 'output'; label: string }[] = [
+        { key: 'input', label: 'Input' },
+        { key: 'cacheRead', label: 'Cache read' },
+        { key: 'output', label: 'Output' },
+    ]
+
+    return (
+        <fieldset>
+            <legend className="text-sm font-medium text-ui-300">Pricing</legend>
+            <div className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+                <div>
+                    <label htmlFor={`${idPrefix}-currency`} className="block text-xs text-ui-500">
+                        Currency
+                    </label>
+                    <select
+                        id={`${idPrefix}-currency`}
+                        value={draft.currency}
+                        onChange={e => onChange({ ...draft, currency: e.target.value as PricingCurrency })}
+                        className={`${inputClassName} cursor-pointer`}
+                    >
+                        {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                </div>
+                {prices.map(({ key, label }) => {
+                    const value = draft[key]
+                    const invalid = value.trim() !== '' && parsePrice(value) === null
+                    return (
+                        <div key={key}>
+                            <label htmlFor={`${idPrefix}-${key}`} className="block text-xs text-ui-500">
+                                {label}
+                            </label>
+                            <input
+                                id={`${idPrefix}-${key}`}
+                                type="text"
+                                inputMode="decimal"
+                                value={value}
+                                onChange={e => onChange({ ...draft, [key]: e.target.value })}
+                                placeholder="0.00"
+                                autoComplete="off"
+                                aria-invalid={invalid}
+                                className={`${inputClassName} font-mono ${invalid ? 'border-red-500/70 focus:border-red-500 focus:ring-red-500' : ''}`}
+                            />
+                        </div>
+                    )
+                })}
+            </div>
+            <p className="mt-2 text-xs text-ui-500">
+                Prices per million tokens, used to calculate spend. Use 0 for a token type the model doesn't charge for.
+            </p>
+        </fieldset>
+    )
+}
+
 function ModelIcon() {
     return (
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ui-500">
@@ -42,27 +205,38 @@ function ModelIcon() {
     )
 }
 
-function ModelEditForm({ model, deleting, onSave, onCancel, onDelete }: {
+function ModelEditForm({ model, priced, deleting, onSave, onCancel, onDelete }: {
     model: AdminModel
+    // False for providers whose models aren't priced (Ollama); hides the pricing fields
+    priced: boolean
     deleting: boolean
-    onSave: (update: { name: string; expertise: ManagedExpertise }) => Promise<void>
+    onSave: (update: AdminModelUpdate) => Promise<void>
     onCancel: () => void
     onDelete: () => void
 }) {
     const idPrefix = useId()
     const [name, setName] = useState(model.name)
     const [expertise, setExpertise] = useState(model.expertise)
+    const [pricingDraft, setPricingDraft] = useState(() => pricingToDraft(model.pricing))
     const [saving, setSaving] = useState(false)
 
     const trimmedName = name.trim()
-    const unchanged = trimmedName === model.name && expertise === model.expertise
-    const canSave = trimmedName.length > 0 && !unchanged && !saving && !deleting
+    const pricing = priced ? draftToPricing(pricingDraft) : null
+    // A model without pricing may be saved with the fields left empty; otherwise all prices are needed
+    const pricingValid = !priced || pricing !== null || (!model.pricing && isPricingDraftEmpty(pricingDraft))
+    const pricingChanged = pricing !== null && !samePricing(model.pricing, pricing)
+    const unchanged = trimmedName === model.name && expertise === model.expertise && !pricingChanged
+    const canSave = trimmedName.length > 0 && pricingValid && !unchanged && !saving && !deleting
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault()
         if (!canSave) return
         setSaving(true)
-        await onSave({ name: trimmedName, expertise: expertise as ManagedExpertise })
+        await onSave({
+            name: trimmedName,
+            expertise: expertise as ManagedExpertise,
+            ...(pricingChanged && pricing ? { pricing } : {}),
+        })
         setSaving(false)
     }
 
@@ -104,6 +278,7 @@ function ModelEditForm({ model, deleting, onSave, onCancel, onDelete }: {
                     The model will move to the {EXPERTISES.find(x => x.value === expertise)?.label} tab.
                 </p>
             )}
+            {priced && <PricingFields draft={pricingDraft} onChange={setPricingDraft} />}
             <div className="flex items-center gap-2">
                 <button
                     type="submit"
@@ -144,6 +319,7 @@ export function ManageModelsPage() {
     const [addPanelOpen, setAddPanelOpen] = useState(() => window.matchMedia(WIDE_SCREEN_QUERY).matches)
     const [newModelId, setNewModelId] = useState('')
     const [newName, setNewName] = useState('')
+    const [newPricing, setNewPricing] = useState<PricingDraft>(EMPTY_PRICING_DRAFT)
     const [saving, setSaving] = useState(false)
     const [saveError, setSaveError] = useState<string | null>(null)
     const [busyIds, setBusyIds] = useState<Set<string>>(new Set())
@@ -194,9 +370,11 @@ export function ManageModelsPage() {
     }
 
     const selectedProviderId = provider?.id ?? ''
+    const providerPriced = isPriced(provider)
     const trimmedModelId = newModelId.trim()
     const trimmedName = newName.trim()
-    const canSave = !!selectedProviderId && trimmedModelId.length > 0 && trimmedName.length > 0 && !saving
+    const pricing = providerPriced ? draftToPricing(newPricing) : FREE_PRICING
+    const canSave = !!selectedProviderId && trimmedModelId.length > 0 && trimmedName.length > 0 && pricing !== null && !saving
 
     function setBusy(id: string, busy: boolean) {
         setBusyIds(prev => {
@@ -209,7 +387,7 @@ export function ManageModelsPage() {
 
     async function handleAdd(e: React.FormEvent) {
         e.preventDefault()
-        if (!canSave) return
+        if (!canSave || !pricing) return
 
         setSaving(true)
         setSaveError(null)
@@ -219,10 +397,13 @@ export function ManageModelsPage() {
                 expertise,
                 model_id: trimmedModelId,
                 name: trimmedName,
+                pricing,
             })
             setModels(prev => [...(prev ?? []), created])
             setNewModelId('')
             setNewName('')
+            // Keeps the currency, as the next model is likely priced in the same one
+            setNewPricing(prev => ({ ...EMPTY_PRICING_DRAFT, currency: prev.currency }))
         } catch (err) {
             setSaveError(err instanceof Error ? err.message : 'Save failed')
         } finally {
@@ -248,7 +429,7 @@ export function ManageModelsPage() {
         setEditingId(prev => prev === id ? null : id)
     }
 
-    async function handleEdit(model: AdminModel, update: { name: string; expertise: ManagedExpertise }) {
+    async function handleEdit(model: AdminModel, update: AdminModelUpdate) {
         setEditError(null)
         setBusy(model.id, true)
         try {
@@ -397,6 +578,13 @@ export function ManageModelsPage() {
                                 <p className="text-xs text-ui-500">
                                     Added to {provider?.name ?? 'the selected provider'}. Use the model ID exactly as the provider expects it; users only see the name.
                                 </p>
+                                {providerPriced ? (
+                                    <PricingFields draft={newPricing} onChange={setNewPricing} />
+                                ) : (
+                                    <p className="text-xs text-ui-500">
+                                        Ollama models aren't priced; their usage is recorded at no cost.
+                                    </p>
+                                )}
                                 <div className="flex justify-end">
                                     <button
                                         type="submit"
@@ -415,6 +603,9 @@ export function ManageModelsPage() {
                         <h2 className="text-sm font-medium text-ui-400">
                             {current.label} models{provider ? ` on ${provider.name}` : ''}
                         </h2>
+                        {providerPriced && currentModels?.length ? (
+                            <p className="text-xs text-ui-500">Prices are per million tokens.</p>
+                        ) : null}
                         {rowError && <p className="text-xs text-red-400">{rowError}</p>}
                         {providers?.length === 0 ? null : currentModels === null ? (
                             <p className="text-xs text-ui-500">Loading…</p>
@@ -433,6 +624,7 @@ export function ManageModelsPage() {
                                             <div className={`min-w-0 flex-1 ${model.is_active ? '' : 'opacity-50'}`}>
                                                 <p className="truncate text-sm text-ui-50">{model.name}</p>
                                                 <p className="truncate font-mono text-xs text-ui-600" title={model.model_id}>{model.model_id}</p>
+                                                <PricingSummary model={model} priced={providerPriced} />
                                             </div>
                                             <ActiveSwitch
                                                 checked={model.is_active}
@@ -451,6 +643,7 @@ export function ManageModelsPage() {
                                             <div className="border-t border-ui-800/60 px-4 pb-4 pt-3">
                                                 <ModelEditForm
                                                     model={model}
+                                                    priced={providerPriced}
                                                     deleting={deletingId === model.id}
                                                     onSave={update => handleEdit(model, update)}
                                                     onCancel={() => setEditingId(null)}
