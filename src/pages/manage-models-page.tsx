@@ -10,6 +10,7 @@ import { getAdminModels, type AdminModel, type ManagedExpertise, type ModelPrici
 import { getAdminProviders, type AdminProvider } from '../services/get-admin-providers'
 import { getUser, isAdmin } from '../services/get-user'
 import { updateAdminModel, type AdminModelUpdate } from '../services/update-admin-model'
+import { normalizeDecimalInput } from '../utils/decimal-input'
 
 // Matches the API's max length for a model id and name
 const MODEL_FIELD_MAX_LENGTH = 255
@@ -67,10 +68,12 @@ function pricingToDraft(pricing: ModelPricing | null): PricingDraft {
     }
 }
 
-// A non-negative decimal such as "3", "0.30" or ".5"; null when empty or invalid
+// A non-negative decimal such as "3", "0.30" or ".5", returned with a period as the API
+// expects; null when empty or invalid. A decimal comma ("0,30") is accepted too, as phones
+// in many locales only offer a comma on the decimal keypad.
 function parsePrice(value: string): string | null {
-    const trimmed = value.trim()
-    return /^(\d+\.?\d*|\.\d+)$/.test(trimmed) ? trimmed : null
+    const normalized = normalizeDecimalInput(value)
+    return /^(\d+\.?\d*|\.\d+)$/.test(normalized) ? normalized : null
 }
 
 function isPricingDraftEmpty(draft: PricingDraft): boolean {

@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ActiveSwitch } from '../components/active-switch'
 import { AppHeader } from '../components/app-header'
+import { ClientTypePill, UserIcon } from '../components/client-type-pill'
 import { addAdminUserSpendLimit, type AdminUserSpendLimit } from '../services/add-admin-user-spend-limit'
 import { getAdminUserSpendLimit } from '../services/get-admin-user-spend-limit'
-import { CLIENT_TYPE_LABELS, getAdminUsersByEmail, type AdminUser, type ClientType } from '../services/get-admin-users-by-email'
+import { getAdminUsersByEmail, type AdminUser } from '../services/get-admin-users-by-email'
 import { getUser, isAdmin } from '../services/get-user'
 import { updateAdminUserSpendLimit, type AdminUserSpendLimitUpdate } from '../services/update-admin-user-spend-limit'
+import { normalizeDecimalInput } from '../utils/decimal-input'
+import { shortUserId } from '../utils/short-user-id'
 
 // Dollars and cents, no sign
 const USD_PATTERN = /^\d+(\.\d{1,2})?$/
@@ -39,15 +42,6 @@ async function saveSpendLimit(userId: string, amount: string | null, hasLimit: b
         : { spend_limit_usd: amount, has_limit: hasLimit }
     const updated = await updateAdminUserSpendLimit(userId, update)
     return updated ?? addAdminUserSpendLimit(userId, { spend_limit_usd: amount ?? '0', has_limit: hasLimit })
-}
-
-function UserIcon() {
-    return (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ui-500">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-        </svg>
-    )
 }
 
 export function ManageSpendPage() {
@@ -170,18 +164,6 @@ type UserSpendRowProps = {
     onToggle: () => void
 }
 
-// Hues avoid green/amber/red, which the app uses for status
-const CLIENT_TYPE_PILL_CLASS: Record<ClientType, string> = {
-    web_app: 'bg-sky-500/10 text-sky-300 ring-sky-500/30',
-    user_cli: 'bg-violet-500/10 text-violet-300 ring-violet-500/30',
-    service_account: 'bg-teal-500/10 text-teal-300 ring-teal-500/30',
-}
-
-// On mobile the full ID crowds the row; the first two blocks are enough to tell users apart
-function shortUserId(id: string): string {
-    return id.length > 13 ? `${id.slice(0, 13)}...` : id
-}
-
 function UserSpendRow({ user, selected, onToggle }: UserSpendRowProps) {
     const editorId = `spend-editor-${user.user_id}`
 
@@ -207,9 +189,7 @@ function UserSpendRow({ user, selected, onToggle }: UserSpendRowProps) {
                         <span className="hidden sm:inline">{user.user_id}</span>
                     </code>
                 </div>
-                <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${CLIENT_TYPE_PILL_CLASS[user.client_type] ?? 'bg-ui-800 text-ui-300 ring-ui-700'}`}>
-                    {CLIENT_TYPE_LABELS[user.client_type] ?? user.client_type}
-                </span>
+                <ClientTypePill clientType={user.client_type} />
                 <ChevronIcon open={selected} />
             </button>
 
@@ -274,7 +254,8 @@ function UserSpendEditor({ user }: { user: AdminUser }) {
         return <p className="text-xs text-ui-500">Loading spend limit…</p>
     }
 
-    const trimmedLimit = limitInput.trim()
+    // Also accepts a decimal comma, as typed on phones in many locales
+    const trimmedLimit = normalizeDecimalInput(limitInput)
     const limitInvalid = trimmedLimit.length > 0 && !USD_PATTERN.test(trimmedLimit)
     const unchanged = hasLimit === current.has_limit
         && (trimmedLimit === '' || Number(trimmedLimit) === Number(current.spend_limit_usd))
