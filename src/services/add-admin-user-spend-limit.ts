@@ -17,7 +17,7 @@ export type AdminUserSpendLimit = {
 export async function addAdminUserSpendLimit(userId: string, payload: AdminUserSpendLimitPayload): Promise<AdminUserSpendLimit> {
     const applicationKey = import.meta.env.VITE_API_KEY
     const response = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL}/api/v1/admin/user-spend/${encodeURIComponent(userId)}`, {
+        `${import.meta.env.VITE_API_BASE_URL}/api/v1/admin/user-spend/limit/${encodeURIComponent(userId)}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

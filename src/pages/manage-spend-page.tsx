@@ -3,23 +3,20 @@ import { useNavigate } from 'react-router-dom'
 import { ActiveSwitch } from '../components/active-switch'
 import { AppHeader } from '../components/app-header'
 import { ClientTypePill, UserIcon } from '../components/client-type-pill'
+import { ModelUsageBreakdown } from '../components/model-usage-breakdown'
+import { TotalSpendCard } from '../components/total-spend-card'
 import { addAdminUserSpendLimit, type AdminUserSpendLimit } from '../services/add-admin-user-spend-limit'
-import { getAdminUserSpendLimit } from '../services/get-admin-user-spend-limit'
+import { getAdminUserSpendSummary, type AdminUserSpendSummary } from '../services/get-admin-user-spend-summary'
 import { getAdminUsersByEmail, type AdminUser } from '../services/get-admin-users-by-email'
 import { getUser, isAdmin } from '../services/get-user'
+import type { UserSpendLimit } from '../services/get-user-spend'
 import { updateAdminUserSpendLimit, type AdminUserSpendLimitUpdate } from '../services/update-admin-user-spend-limit'
 import { normalizeDecimalInput } from '../utils/decimal-input'
 import { shortUserId } from '../utils/short-user-id'
+import { tokenFormatter, usdFormatter } from '../utils/usage-format'
 
 // Dollars and cents, no sign
 const USD_PATTERN = /^\d+(\.\d{1,2})?$/
-
-const usdFormatter = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 4,
-})
 
 const inputClassName = 'w-full rounded-lg border border-ui-700 bg-ui-800 px-3 py-1.5 text-sm text-ui-100 placeholder-ui-500 outline-none transition focus:border-ui-600 focus:ring-1 focus:ring-ui-600'
 
@@ -102,12 +99,15 @@ export function ManageSpendPage() {
                         Set how much a user may spend per calendar month (UTC). Users without a configured limit cannot spend at all. A user has a separate account for each client they sign in through, and each account has its own limit.
                     </p>
 
+                    <TotalSpendCard />
+
+                    <h2 className="mt-10 text-sm font-medium text-ui-400">Spend limits</h2>
                     <form
                         onSubmit={e => {
                             e.preventDefault()
                             handleSearch()
                         }}
-                        className="mt-8 flex gap-2"
+                        className="mt-3 flex gap-2"
                     >
                         <input
                             type="email"
@@ -146,7 +146,7 @@ export function ManageSpendPage() {
                                         />
                                     ))}
                                     <p className="pt-1 text-xs text-ui-500">
-                                        Select an account to see and change its limit. An account without a configured limit shows as $0, which blocks all spending.
+                                        Select an account to see its spend this month and change its limit. An account without a configured limit shows as $0, which blocks all spending.
                                     </p>
                                 </>
                             )}
@@ -204,8 +204,10 @@ function UserSpendRow({ user, selected, onToggle }: UserSpendRowProps) {
 }
 
 function UserSpendEditor({ user }: { user: AdminUser }) {
+    // This month's spend; its limit is only read on load, after that `current` is kept up to date
+    const [summary, setSummary] = useState<AdminUserSpendSummary | null>(null)
     // The limit as the API last reported it, from the initial load or the last save
-    const [current, setCurrent] = useState<AdminUserSpendLimit | null>(null)
+    const [current, setCurrent] = useState<UserSpendLimit | null>(null)
     const [loadError, setLoadError] = useState<string | null>(null)
     const [reloadKey, setReloadKey] = useState(0)
     const [limitInput, setLimitInput] = useState('')
@@ -216,16 +218,17 @@ function UserSpendEditor({ user }: { user: AdminUser }) {
 
     useEffect(() => {
         let cancelled = false
-        getAdminUserSpendLimit(user.user_id)
-            .then(limit => {
+        getAdminUserSpendSummary(user.user_id, 'current_month')
+            .then(spend => {
                 if (cancelled) return
-                setCurrent(limit)
-                setLimitInput(toInputAmount(limit.spend_limit_usd))
-                setHasLimit(limit.has_limit)
+                setSummary(spend)
+                setCurrent(spend.limit)
+                setLimitInput(toInputAmount(spend.limit.spend_limit_usd))
+                setHasLimit(spend.limit.has_limit)
             })
             .catch(err => {
                 if (cancelled) return
-                setLoadError(err instanceof Error ? err.message : 'Failed to load spend limit')
+                setLoadError(err instanceof Error ? err.message : 'Failed to load spend')
             })
         return () => {
             cancelled = true
@@ -250,8 +253,8 @@ function UserSpendEditor({ user }: { user: AdminUser }) {
         )
     }
 
-    if (!current) {
-        return <p className="text-xs text-ui-500">Loading spend limit…</p>
+    if (!summary || !current) {
+        return <p className="text-xs text-ui-500">Loading spend…</p>
     }
 
     // Also accepts a decimal comma, as typed on phones in many locales
@@ -283,6 +286,8 @@ function UserSpendEditor({ user }: { user: AdminUser }) {
 
     return (
         <>
+            <MonthSpend summary={summary} limit={current} />
+
             <CurrentLimit limit={current} justSaved={justSaved} />
 
             <form
@@ -341,7 +346,27 @@ function UserSpendEditor({ user }: { user: AdminUser }) {
     )
 }
 
-function CurrentLimit({ limit, justSaved }: { limit: AdminUserSpendLimit; justSaved: boolean }) {
+function MonthSpend({ summary, limit }: { summary: AdminUserSpendSummary; limit: UserSpendLimit }) {
+    const spent = Number(summary.total_spend_usd)
+    const limitAmount = Number(limit.spend_limit_usd)
+    const showShare = limit.has_limit && limitAmount > 0
+
+    return (
+        <div className="mb-2.5 border-b border-ui-800 pb-2.5">
+            <p className="text-xs text-ui-400">
+                Spent this month:{' '}
+                <span className="font-semibold tabular-nums text-ui-100">{usdFormatter.format(spent)}</span>
+                {showShare && (
+                    <> of {usdFormatter.format(limitAmount)} ({Math.round((spent / limitAmount) * 100)}%)</>
+                )}
+                <span className="text-ui-500"> · {tokenFormatter.format(summary.total_token_count)} tokens</span>
+            </p>
+            <ModelUsageBreakdown models={summary.models} totalSpendUsd={summary.total_spend_usd} />
+        </div>
+    )
+}
+
+function CurrentLimit({ limit, justSaved }: { limit: UserSpendLimit; justSaved: boolean }) {
     const amount = Number(limit.spend_limit_usd)
     const description = !limit.has_limit
         ? 'no spend limit'

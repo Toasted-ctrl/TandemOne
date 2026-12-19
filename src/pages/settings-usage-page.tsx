@@ -2,30 +2,10 @@ import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { AppHeader } from "../components/app-header"
 import { BackToSettingsLink } from "../components/back-to-settings-link"
+import { TokenStat } from "../components/token-stat"
 import { getUser } from "../services/get-user"
 import { getUserSpend, type UserSpend } from "../services/get-user-spend"
-
-const usdFormatter = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 4,
-})
-
-const tokenFormatter = new Intl.NumberFormat("en-US")
-
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-})
-
-function formatPeriod(fromDate: string, toDate: string): string {
-    // to_date is exclusive (00:00 on the 1st of the next month), so step back to the last day
-    const lastDay = new Date(new Date(toDate).getTime() - 1)
-    return `${dateFormatter.format(new Date(fromDate))} – ${dateFormatter.format(lastDay)} (UTC)`
-}
+import { formatPeriod, tokenFormatter, usdFormatter } from "../utils/usage-format"
 
 function LimitBadge({ hasLimit, spendDisabled }: { hasLimit: boolean; spendDisabled: boolean }) {
     const { label, className } = !hasLimit
@@ -37,18 +17,6 @@ function LimitBadge({ hasLimit, spendDisabled }: { hasLimit: boolean; spendDisab
         <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${className}`}>
             {label}
         </span>
-    )
-}
-
-function TokenStat({ label, value }: { label: string; value: number }) {
-    return (
-        // Mobile: one compact row (label left, value right); sm+: stacked tile in a 3-column grid
-        <div className="flex items-baseline justify-between gap-3 rounded-lg border border-ui-800 bg-ui-950/40 px-3 py-2 sm:block sm:py-2.5">
-            <div className="text-xs text-ui-500">{label}</div>
-            <div className="text-sm font-semibold tabular-nums text-ui-100 sm:mt-1 sm:text-base">
-                {tokenFormatter.format(value)}
-            </div>
-        </div>
     )
 }
 

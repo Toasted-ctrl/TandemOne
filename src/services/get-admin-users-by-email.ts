@@ -22,7 +22,7 @@ export async function getAdminUsersByEmail(email: string): Promise<AdminUsersRes
     const applicationKey = import.meta.env.VITE_API_KEY
     const params = new URLSearchParams({ email })
     const response = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL}/api/v1/admin/user-spend/users?${params}`, {
+        `${import.meta.env.VITE_API_BASE_URL}/api/v1/admin/users?${params}`, {
             headers: {
                 'X-API-Key': applicationKey
             },
