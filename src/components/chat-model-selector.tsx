@@ -3,10 +3,13 @@ import { modelName, type ModelCapability, type ProvidersOffering } from "../serv
 import type { ProviderConfiguration } from "../services/get-provider-configuration"
 
 type ChatModelSelectorProps = {
-    offerings: ProvidersOffering
+    // Null while the list is loading; the menu says so, and the button shows selectedModelName
+    offerings: ProvidersOffering | null
     providerConfigs: ProviderConfiguration[]
     selectedProvider: string
     selectedModel: string
+    // Shown until the list confirms the name, e.g. the name remembered from the last visit
+    selectedModelName?: string
     onSelect: (provider: string, model: string) => void
     // Which side of the button the menu opens on
     placement?: "up" | "down"
@@ -19,6 +22,7 @@ export function ChatModelSelector({
     providerConfigs,
     selectedProvider,
     selectedModel,
+    selectedModelName,
     onSelect,
     placement = "up",
     capability = "chat_completion",
@@ -41,7 +45,7 @@ export function ChatModelSelector({
     const allProviderNames = [
         ...new Set([
             ...providerConfigs.map((p) => p.name),
-            ...Object.keys(offerings.providers),
+            ...Object.keys(offerings?.providers ?? {}),
         ]),
     ]
     const hasSelection = selectedProvider && selectedModel
@@ -64,7 +68,7 @@ export function ChatModelSelector({
                     <path d="M12 2a4 4 0 0 0-4 4v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2h-2V6a4 4 0 0 0-4-4Z" />
                 </svg>
                 {hasSelection ? (
-                    <span className="min-w-0 truncate">{modelName(offerings, selectedProvider, selectedModel)}</span>
+                    <span className="min-w-0 truncate">{modelName(offerings, selectedProvider, selectedModel, selectedModelName)}</span>
                 ) : (
                     <span className="min-w-0 truncate">Pick model</span>
                 )}
@@ -75,7 +79,10 @@ export function ChatModelSelector({
 
             {open && (
                 <div className={`absolute left-0 z-50 ${placement === "up" ? "bottom-full mb-1.5" : "top-full mt-1.5"} max-h-72 min-w-56 overflow-y-auto rounded-xl border border-ui-700/50 bg-ui-900 py-1.5 shadow-xl shadow-black/10 dark:shadow-black/50`}>
-                    {allProviderNames.map((providerName) => {
+                    {offerings === null && (
+                        <div className="px-3 py-1.5 pl-8 text-xs text-ui-600 italic">Loading models...</div>
+                    )}
+                    {offerings !== null && allProviderNames.map((providerName) => {
                         const models = offerings.providers[providerName]?.[capability] ?? []
                         const config = providerConfigs.find((p) => p.name === providerName)
                         const needsKey = config?.requires_api_key && !config.api_key_configured

@@ -24,8 +24,9 @@ export type ProvidersOffering = {
 
 
 // Human name of a model id offered by a provider, for any capability.
-// Falls back to a shortened id when the model isn't (or isn't yet known to be) offered.
-export function modelName(offerings: ProvidersOffering | null, provider: string, modelId: string): string {
+// Falls back to `fallback` (e.g. a remembered name), or else a shortened id, when the model isn't
+// (or isn't yet known to be) offered.
+export function modelName(offerings: ProvidersOffering | null, provider: string, modelId: string, fallback?: string): string {
     const byCapability = offerings?.providers[provider]
     if (byCapability) {
         for (const models of Object.values(byCapability)) {
@@ -33,7 +34,7 @@ export function modelName(offerings: ProvidersOffering | null, provider: string,
             if (match) return match.name
         }
     }
-    return modelDisplayName(modelId)
+    return fallback || modelDisplayName(modelId)
 }
 
 

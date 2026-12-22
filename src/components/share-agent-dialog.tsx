@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { getAgentSharedUsers } from '../services/get-agent-shared-users'
 import { shareAgent } from '../services/share-agent'
+import { noAutofillInputClassName, noAutofillInputProps } from '../utils/no-autofill-input'
 
 type ShareAgentDialogProps = {
     agentId: string
@@ -87,19 +88,20 @@ export function ShareAgentDialog({ agentId, agentName, onClose }: ShareAgentDial
 
                 <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
                     <form onSubmit={handleShare}>
-                        <label htmlFor="share-agent-user-id" className="block text-sm font-medium text-ui-300">
-                            User ID
+                        {/* No "user" in the id or label: iOS reads it as a login field and offers saved passwords */}
+                        <label htmlFor="share-agent-recipient" className="block text-sm font-medium text-ui-300">
+                            Share with
                         </label>
                         <div className="mt-1.5 flex gap-2">
                             <input
-                                id="share-agent-user-id"
-                                type="text"
+                                id="share-agent-recipient"
+                                {...noAutofillInputProps}
+                                enterKeyHint="go"
                                 value={userId}
                                 onChange={e => setUserId(e.target.value)}
-                                placeholder="e.g. 3f2a9c1e-…"
-                                autoComplete="off"
+                                placeholder="Their ID, e.g. 3f2a9c1e-…"
                                 autoFocus
-                                className={inputClassName}
+                                className={`${inputClassName} ${noAutofillInputClassName}`}
                             />
                             <button
                                 type="submit"

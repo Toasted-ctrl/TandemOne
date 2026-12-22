@@ -21,9 +21,13 @@ type ChatInputProps = {
     providerConfigs: ProviderConfiguration[]
     provider: string
     model: string
+    // The selected model's name as known so far; may come from the last visit while models load
+    modelName?: string
     onModelSelect: (provider: string, model: string) => void
     agents: AgentSummary[] | null
     agentId: string | null
+    // Likewise for the selected agent
+    agentName?: string
     onAgentSelect: (agentId: string) => void
     mcps: Mcp[]
     selectedMcps: string[]
@@ -52,9 +56,11 @@ export function ChatInput({
     providerConfigs,
     provider,
     model,
+    modelName,
     onModelSelect,
     agents,
     agentId,
+    agentName,
     onAgentSelect,
     mcps,
     selectedMcps,
@@ -81,7 +87,6 @@ export function ChatInput({
         el.style.height = Math.min(el.scrollHeight, 200) + "px"
     }, [input])
 
-    const agentName = agents?.find((a) => a.id === agentId)?.name
     const hasTarget = mode === "agent" ? !!agentId : !!model
     const canSend = input.trim() && !loading && hasTarget
 
@@ -139,14 +144,16 @@ export function ChatInput({
                                 <ChatAgentSelector
                                     agents={agents}
                                     selectedAgentId={agentId}
+                                    selectedAgentName={agentName}
                                     onSelect={onAgentSelect}
                                 />
-                            ) : offerings ? (
+                            ) : offerings || model ? (
                                 <ChatModelSelector
                                     offerings={offerings}
                                     providerConfigs={providerConfigs}
                                     selectedProvider={provider}
                                     selectedModel={model}
+                                    selectedModelName={modelName}
                                     onSelect={onModelSelect}
                                 />
                             ) : (

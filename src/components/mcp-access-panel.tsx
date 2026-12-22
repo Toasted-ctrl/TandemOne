@@ -4,6 +4,7 @@ import { getAdminUsersByEmail, type AdminUser } from '../services/get-admin-user
 import type { AdminMcp } from '../services/get-admin-mcps'
 import { grantAdminMcpAccess } from '../services/grant-admin-mcp-access'
 import { revokeAdminMcpAccess } from '../services/revoke-admin-mcp-access'
+import { noAutofillInputClassName, noAutofillInputProps } from '../utils/no-autofill-input'
 import { shortUserId } from '../utils/short-user-id'
 import { ClientTypePill, UserIcon } from './client-type-pill'
 
@@ -180,13 +181,13 @@ export function McpAccessPanel({ mcp, knownUsers, onUsersFound }: McpAccessPanel
                 className="mt-4 flex gap-2"
             >
                 <input
-                    type="email"
-                    autoComplete="off"
+                    {...noAutofillInputProps}
+                    inputMode="email"
                     value={emailInput}
                     onChange={e => setEmailInput(e.target.value)}
                     placeholder="user@example.com"
                     aria-label={`Email address of a user to grant access to ${mcp.name}`}
-                    className={`${inputClassName} min-w-0 flex-1`}
+                    className={`${inputClassName} ${noAutofillInputClassName} min-w-0 flex-1`}
                 />
                 <button
                     type="submit"
