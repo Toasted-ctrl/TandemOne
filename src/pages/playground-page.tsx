@@ -15,7 +15,6 @@ import type { DecisionAgent, DecisionAgentPayload } from '../services/get-decisi
 import { getMcps, type Mcp } from '../services/get-mcps'
 import { getProviderModels, type ProvidersOffering } from '../services/get-models'
 import type { Agent, AgentPayload } from '../services/get-playground-agent'
-import { getProviderConfiguration, type ProviderConfiguration } from '../services/get-provider-configuration'
 import { getUser } from '../services/get-user'
 
 type Tab = 'agents' | 'decision'
@@ -129,7 +128,6 @@ export function PlaygroundPage() {
     const [addPanelOpen, setAddPanelOpen] = useState(() => window.matchMedia(WIDE_SCREEN_QUERY).matches)
 
     const [offerings, setOfferings] = useState<ProvidersOffering | null>(null)
-    const [providerConfigs, setProviderConfigs] = useState<ProviderConfiguration[]>([])
     const [mcps, setMcps] = useState<Mcp[]>([])
 
     const [agents, setAgents] = useState<AgentSummary[]>([])
@@ -160,7 +158,6 @@ export function PlaygroundPage() {
 
     useEffect(() => {
         getProviderModels().then(setOfferings).catch(console.error)
-        getProviderConfiguration().then(res => setProviderConfigs(res.providers)).catch(console.error)
         getMcps().then(res => setMcps(res.mcps)).catch(console.error)
         // The playground only manages agents the user owns
         getAgents('User Owned', 'Conversational')
@@ -271,7 +268,6 @@ export function PlaygroundPage() {
                             <div className={tab === 'agents' ? '' : 'hidden'}>
                                 <AgentForm
                                     offerings={offerings}
-                                    providerConfigs={providerConfigs}
                                     mcps={mcps}
                                     onSave={handleSave}
                                 />
@@ -280,7 +276,6 @@ export function PlaygroundPage() {
                             <div className={tab === 'decision' ? '' : 'hidden'}>
                                 <DecisionAgentForm
                                     offerings={offerings}
-                                    providerConfigs={providerConfigs}
                                     onSave={handleDecisionSave}
                                 />
                                 {decisionSaveError && <p className="mt-3 text-xs text-red-400">{decisionSaveError}</p>}
@@ -320,7 +315,6 @@ export function PlaygroundPage() {
                     agentId={selectedAgentId}
                     mcps={mcps}
                     offerings={offerings}
-                    providerConfigs={providerConfigs}
                     onClose={closeAgentDetails}
                     onUpdated={handleAgentUpdated}
                 />
@@ -331,7 +325,6 @@ export function PlaygroundPage() {
                     key={selectedDecisionAgentId}
                     agentId={selectedDecisionAgentId}
                     offerings={offerings}
-                    providerConfigs={providerConfigs}
                     onClose={closeDecisionAgentDetails}
                     onUpdated={handleDecisionAgentUpdated}
                 />

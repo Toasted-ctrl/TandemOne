@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from "react"
 import { modelName, type ModelCapability, type ProvidersOffering } from "../services/get-models"
-import type { ProviderConfiguration } from "../services/get-provider-configuration"
 
 type ChatModelSelectorProps = {
     // Null while the list is loading; the menu says so, and the button shows selectedModelName
     offerings: ProvidersOffering | null
-    providerConfigs: ProviderConfiguration[]
     selectedProvider: string
     selectedModel: string
     // Shown until the list confirms the name, e.g. the name remembered from the last visit
@@ -19,7 +17,6 @@ type ChatModelSelectorProps = {
 
 export function ChatModelSelector({
     offerings,
-    providerConfigs,
     selectedProvider,
     selectedModel,
     selectedModelName,
@@ -42,12 +39,8 @@ export function ChatModelSelector({
         }
     }, [open])
 
-    const allProviderNames = [
-        ...new Set([
-            ...providerConfigs.map((p) => p.name),
-            ...Object.keys(offerings?.providers ?? {}),
-        ]),
-    ]
+    // The models list only includes providers that are usable, i.e. have an API key if they need one
+    const providerNames = Object.keys(offerings?.providers ?? {})
     const hasSelection = selectedProvider && selectedModel
 
     return (
@@ -82,21 +75,15 @@ export function ChatModelSelector({
                     {offerings === null && (
                         <div className="px-3 py-1.5 pl-8 text-xs text-ui-600 italic">Loading models...</div>
                     )}
-                    {offerings !== null && allProviderNames.map((providerName) => {
+                    {offerings !== null && providerNames.map((providerName) => {
                         const models = offerings.providers[providerName]?.[capability] ?? []
-                        const config = providerConfigs.find((p) => p.name === providerName)
-                        const needsKey = config?.requires_api_key && !config.api_key_configured
 
                         return (
                             <div key={providerName}>
                                 <div className="px-3 pt-2 pb-1 text-[11px] font-medium tracking-wide text-ui-500 uppercase">
                                     {providerName}
                                 </div>
-                                {needsKey ? (
-                                    <div className="px-3 py-1.5 pl-8 text-xs text-ui-600 italic">
-                                        No API key set up yet
-                                    </div>
-                                ) : models.length === 0 ? (
+                                {models.length === 0 ? (
                                     <div className="px-3 py-1.5 pl-8 text-xs text-ui-600 italic">
                                         No models available
                                     </div>

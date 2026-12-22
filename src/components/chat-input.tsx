@@ -5,7 +5,6 @@ import { ChatModelSelector } from "./chat-model-selector"
 import { ChatToolbar } from "./chat-toolbar"
 import type { AgentSummary } from "../services/get-agents"
 import type { ProvidersOffering } from "../services/get-models"
-import type { ProviderConfiguration } from "../services/get-provider-configuration"
 import type { Mcp } from "../services/get-mcps"
 import type { ModelParameters } from "../services/stream-agent"
 import type { ModelSamplingSupport } from "../services/get-model-sampling"
@@ -18,7 +17,6 @@ type ChatInputProps = {
     mode: ChatMode
     onModeChange: (mode: ChatMode) => void
     offerings: ProvidersOffering | null
-    providerConfigs: ProviderConfiguration[]
     provider: string
     model: string
     // The selected model's name as known so far; may come from the last visit while models load
@@ -53,7 +51,6 @@ export function ChatInput({
     mode,
     onModeChange,
     offerings,
-    providerConfigs,
     provider,
     model,
     modelName,
@@ -150,7 +147,6 @@ export function ChatInput({
                             ) : offerings || model ? (
                                 <ChatModelSelector
                                     offerings={offerings}
-                                    providerConfigs={providerConfigs}
                                     selectedProvider={provider}
                                     selectedModel={model}
                                     selectedModelName={modelName}

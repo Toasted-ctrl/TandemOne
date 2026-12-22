@@ -6,7 +6,6 @@ import { ChatWindow, type Message, type ContentBlock, type ToolBlock } from "../
 import type { ChatMode } from "../components/chat-mode-toggle"
 import { getAgents, type AgentSummary } from "../services/get-agents"
 import { getProviderModels, modelName, type ProvidersOffering } from "../services/get-models"
-import { getProviderConfiguration, type ProviderConfiguration } from "../services/get-provider-configuration"
 import { getMcps, type Mcp } from "../services/get-mcps"
 import { getModelSampling, type ModelSamplingSupport } from "../services/get-model-sampling"
 import { getPlaygroundAgent, type Agent } from "../services/get-playground-agent"
@@ -46,22 +45,18 @@ type ModelChoice = { provider: string, model: string }
 // Only true once the lists have loaded and rule the model out, so a remembered model is usable before then
 function isModelUnavailable(
     offerings: ProvidersOffering | null,
-    providerConfigs: ProviderConfiguration[],
     provider: string,
     model: string,
 ): boolean {
     if (!offerings || !provider || !model) return false
-    const offered = offerings.providers[provider]?.chat_completion.some((m) => m.model_id === model)
-    const config = providerConfigs.find((p) => p.name === provider)
-    const needsKey = config?.requires_api_key && !config.api_key_configured
-    return !offered || !!needsKey
+    // A provider that lost its API key is left out of the list, so this also covers that
+    return !offerings.providers[provider]?.chat_completion.some((m) => m.model_id === model)
 }
 
 export function ChatPage() {
     const navigate = useNavigate()
     const [user, setUser] = useState<User | null>(null)
     const [offerings, setOfferings] = useState<ProvidersOffering | null>(null)
-    const [providerConfigs, setProviderConfigs] = useState<ProviderConfiguration[]>([])
     const [messages, setMessages] = useState<Message[]>([])
     const [input, setInput] = useState("")
     const [loading, setLoading] = useState(false)
@@ -110,14 +105,13 @@ export function ChatPage() {
 
     useEffect(() => {
         getProviderModels().then(setOfferings).catch(console.error)
-        getProviderConfiguration().then((res) => setProviderConfigs(res.providers)).catch(console.error)
         getMcps().then((res) => setMcps(res.mcps)).catch(console.error)
         // Otherwise only fetched on switching to agent mode
         if (remembered.mode === "agent") loadAgents()
     }, [remembered, loadAgents])
 
     // Ignore a remembered model once we know it's no longer offered or its provider lost its API key
-    const chosenUnavailable = isModelUnavailable(offerings, providerConfigs, chosenProvider, chosenModel)
+    const chosenUnavailable = isModelUnavailable(offerings, chosenProvider, chosenModel)
     const provider = chosenUnavailable ? "" : chosenProvider
     const model = chosenUnavailable ? "" : chosenModel
     const samplingSupport = sampling?.provider === provider && sampling.model === model ? sampling.support : null
@@ -353,7 +347,6 @@ export function ChatPage() {
                 mode={mode}
                 onModeChange={handleModeChange}
                 offerings={offerings}
-                providerConfigs={providerConfigs}
                 provider={provider}
                 model={model}
                 modelName={currentModelName}
