@@ -111,6 +111,16 @@ export function SettingsPage() {
                         </div>
                     </div>
                 </div>
+
+                <p className="mt-8 text-center text-xs text-ui-500">
+                    <Link to="/terms" state={{ from: "settings" }} className="text-ui-400 underline underline-offset-2 transition-colors hover:text-ui-50">
+                        Terms of Service
+                    </Link>
+                    {" · "}
+                    <Link to="/privacy" state={{ from: "settings" }} className="text-ui-400 underline underline-offset-2 transition-colors hover:text-ui-50">
+                        Privacy Policy
+                    </Link>
+                </p>
             </div>
             </div>
         </div>

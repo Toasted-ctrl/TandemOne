@@ -88,7 +88,7 @@ The dev server starts at `http://localhost:5173`.
 
 ## Docker
 
-The app ships as an nginx-based container. The build bakes placeholders into the bundle, and `entrypoint.sh` replaces them with the real values when the container starts, so one image works in every environment.
+The app ships as an nginx-based container. The build bakes in placeholders, and `entrypoint.sh` replaces them with the real values when the container starts, so one image works in every environment.
 
 ```sh
 docker build -t aife .
@@ -113,8 +113,11 @@ REGISTRY=your-registry.example.com:5000 ./build.sh minor    # or: major
 |---|---|
 | `VITE_API_KEY` | SynapseAPI key, sent with every backend request |
 | `VITE_API_BASE_URL` | Base URL of the SynapseAPI backend (e.g. `https://your-api-host.example.com`) |
+| `VITE_PROJECT_NAME` | Optional. Project name used in the privacy policy and terms; defaults to "Tandem One & SynapseAPI" |
+| `VITE_OPERATOR_NAME` | Optional. Who runs the service, shown in the privacy policy; defaults to "an individual" |
+| `VITE_CONTACT_EMAIL` | Optional. Contact address shown in the privacy policy; without it, users are told to contact their administrator |
 
-> **Note:** both values end up in the JavaScript served to the browser, so the API key is visible to anyone who can load the app. Treat it as an application identifier, not a secret; user access is controlled by the Google login session.
+> **Note:** all of these values are served to the browser, and the legal pages can be read without signing in. The API key is therefore visible to anyone who can load the app. Treat it as an application identifier, not a secret; user access is controlled by the Google login session.
 
 ## Project structure
 

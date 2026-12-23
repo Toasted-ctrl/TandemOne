@@ -1,11 +1,12 @@
 import { LegalPage, type LegalSection } from "../components/legal-page"
+import { projectName } from "../utils/site-info"
 
-const LAST_UPDATED = "December 12, 2026"
+const LAST_UPDATED = "December 23, 2026"
 
 const sections: LegalSection[] = [
     {
         title: "1. Acceptance of terms",
-        body: "By accessing or using Tandem One (the \"Service\"), you agree to be bound by these Terms of Service. If you do not agree, do not use the Service.",
+        body: `By accessing or using ${projectName} (the "Service"), you agree to be bound by these Terms of Service. If you do not agree, do not use the Service.`,
     },
     {
         title: "2. Your account",
@@ -17,11 +18,11 @@ const sections: LegalSection[] = [
     },
     {
         title: "4. Your content",
-        body: "You keep ownership of the messages, files, memories, skills and agents you create or upload. You grant us the limited permission needed to store, process and transmit that content in order to operate the Service, including sending it to the AI providers you choose to use.",
+        body: "You keep ownership of the messages, files, memories, skills and agents you create or upload. You grant us the limited permission needed to store, process and transmit that content in order to operate the Service, including sending it to the AI providers and tools you use. You can share your agents with other users. Only share an agent if you are allowed to share what it contains. Agents shared with you are made by other users, not by us, so use your own judgment when relying on them.",
     },
     {
         title: "5. Third-party providers and usage limits",
-        body: "The Service connects to third-party AI model providers and tools using API keys managed by the Service's administrators; you do not need to supply your own. Your use of those providers through the Service is also subject to their terms. We record the cost of your use of models and agents, and an administrator may set a monthly spending limit on your account. Once the limit is reached, requests to models and agents are refused until the next calendar month (UTC) or until the limit is changed.",
+        body: "The Service connects to third-party AI model providers and tools using API keys managed by the Service's administrators; you do not need to supply your own. Your use of those providers through the Service is also subject to their terms. Administrators decide which models and tools are available, and can grant or revoke your access to individual MCP servers. We record the cost of your use of models and agents. You may not be able to use models that incur a cost until an administrator has set a monthly spending limit for your account. Once an enforced limit is reached, requests to models and agents are refused until the next calendar month (UTC) or until the limit is changed.",
     },
     {
         title: "6. AI-generated output",
