@@ -80,6 +80,7 @@
     --color-red-400: #dc2626;
     --color-red-500: #ef4444;
     --color-red-800: #fca5a5;
+    --color-red-900: #fee2e2;
     --color-red-950: #fef2f2;
     --color-green-300: #15803d;
     --color-green-400: #16a34a;
@@ -90,6 +91,12 @@
     --color-sky-300: #0369a1;
     --color-sky-400: #0284c7;
     --color-indigo-400: #4f46e5;
+    --color-violet-300: #6d28d9;
+    --color-teal-300: #0f766e;
+    --color-amber-300: #92400e;
+    --color-amber-400: #b45309;
+    --color-amber-800: #fcd34d;
+    --color-amber-950: #fffbeb;
 }
 
 :root.dark {
@@ -121,6 +128,7 @@
     --color-red-400: oklch(70.4% 0.191 22.216);
     --color-red-500: oklch(63.7% 0.237 25.331);
     --color-red-800: oklch(44.4% 0.177 26.899);
+    --color-red-900: oklch(39.6% 0.141 25.723);
     --color-red-950: oklch(25.8% 0.092 26.042);
     --color-green-300: oklch(87.1% 0.15 154.449);
     --color-green-400: oklch(79.2% 0.209 151.711);
@@ -131,6 +139,12 @@
     --color-sky-300: oklch(82.8% 0.111 230.318);
     --color-sky-400: oklch(74.6% 0.16 232.661);
     --color-indigo-400: oklch(67.3% 0.182 276.935);
+    --color-violet-300: oklch(81.1% 0.111 293.571);
+    --color-teal-300: oklch(85.5% 0.138 181.071);
+    --color-amber-300: oklch(87.9% 0.169 91.605);
+    --color-amber-400: oklch(82.8% 0.189 84.429);
+    --color-amber-800: oklch(47.3% 0.137 46.201);
+    --color-amber-950: oklch(27.9% 0.077 45.635);
 }
 
 /* Funky: a retro synthwave take on dark mode (deep violet, hot pink, electric cyan) */
@@ -158,69 +172,6 @@
     --color-flame-to: #22e4ff;
 
     --grid-line: rgb(34 228 255 / 0.04);
-}
-
-/* Terminal: a warm amber-phosphor console (monospace, square corners, faint scanlines) */
-:root.terminal {
-    --ui-50: #fff6e9;
-    --ui-100: #f7e6cc;
-    --ui-200: #ebd0a8;
-    --ui-300: #d6b283;
-    --ui-400: #b58f63;
-    --ui-500: #8c6c4a;
-    --ui-600: #614a33;
-    --ui-700: #3f3022;
-    --ui-800: #2a2017;
-    --ui-900: #1b140e;
-    --ui-950: #110c08;
-
-    --brand-100: #ffefd1;
-    --brand-200: #ffd99a;
-    --brand-300: #ffc266;
-    --brand-400: #ffb03b;
-    --brand-500: #f59e1b;
-    --brand-600: #d9820a;
-
-    --color-flame-from: #ffb03b;
-    --color-flame-to: #ff7a59;
-
-    --grid-line: rgb(255 176 59 / 0.035);
-
-    --font-sans: "JetBrains Mono", "Fira Code", "Cascadia Code", "SF Mono", Menlo, Consolas, ui-monospace, monospace;
-    /* Same face for code blocks, so they match the surrounding text */
-    --font-mono: var(--font-sans);
-
-    --radius-sm: 0;
-    --radius-md: 0;
-    --radius-lg: 0.125rem;
-    --radius-xl: 0.125rem;
-    --radius-2xl: 0.25rem;
-
-    ::selection {
-        background: rgb(255 176 59 / 0.3);
-        color: var(--ui-50);
-    }
-
-    /* Phosphor glow on headings */
-    h1, h2, h3 {
-        text-shadow: 0 0 8px rgb(255 176 59 / 0.35);
-    }
-
-    /* CRT scanlines over everything; purely decorative, never intercepts input */
-    body::after {
-        content: "";
-        position: fixed;
-        inset: 0;
-        z-index: 9999;
-        pointer-events: none;
-        background: repeating-linear-gradient(
-            to bottom,
-            rgb(0 0 0 / 0.12) 0,
-            rgb(0 0 0 / 0.12) 1px,
-            transparent 1px,
-            transparent 3px
-        );
-    }
 }
 
 body {
@@ -320,26 +271,6 @@ body {
     font-weight: 600;
 }
 
-/* Terminal keeps to its amber palette: tokens differ by shade, not by hue */
-:root.terminal {
-    .hljs-string,
-    .hljs-regexp,
-    .hljs-addition,
-    .hljs-template-tag {
-        color: var(--color-brand-200);
-    }
-    .hljs-number,
-    .hljs-symbol,
-    .hljs-bullet,
-    .hljs-link,
-    .hljs-title,
-    .hljs-section,
-    .hljs-selector-id,
-    .hljs-selector-class {
-        color: var(--color-ui-50);
-    }
-}
-
 @utility scrollbar-thin {
     scrollbar-width: thin;
     scrollbar-color: var(--color-ui-700) transparent;
@@ -352,5 +283,18 @@ body {
     &::-webkit-scrollbar-thumb {
         background: var(--color-ui-700);
         border-radius: 2px;
+    }
+}
+
+/*
+ * iOS Safari zooms the page in when a field under 16px gets focus, and leaves it zoomed.
+ * Touch screens get 16px fields; this sits outside any layer so it beats Tailwind's
+ * text-* utilities, which live in a cascade layer.
+ */
+@media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+        font-size: 16px;
     }
 }

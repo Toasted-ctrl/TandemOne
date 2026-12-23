@@ -12,7 +12,8 @@ export function AppHeader({ showNewChat, onNewChat }: AppHeaderProps) {
 
     return (
         <>
-            <header className="flex shrink-0 items-center justify-between border-b border-ui-700/60 bg-ui-950 px-4 py-3">
+            {/* Pinned: iOS 26 Safari softens unpinned content near the top of the screen, blurring the logo */}
+            <header className="sticky top-0 z-30 flex shrink-0 items-center justify-between border-b border-ui-700/60 bg-ui-950 px-4 py-3">
                 <div className="flex items-center gap-3">
                     <button
                         onClick={() => setDrawerOpen(true)}

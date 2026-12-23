@@ -22,7 +22,7 @@ Mobile browsers are the primary target: every page is designed to work well on a
   - **Tools** — list the MCP servers available to agents, alphabetically with their URL, and add new ones (name, transport and URL). Each server has a switch to disable it without removing it (disabled servers are hidden from users and skipped by agents that use them), and an edit button that opens a panel to change its name, transport or URL, or delete it after a confirmation. Streamable HTTP servers are added by their base URL, without `/mcp` at the end. An access button opens a panel listing the users who may use the server, where an admin can revoke access or find a user by email and grant access to each of their accounts (one per client). Admins can use every server and aren't listed.
 
   The section is hidden from other users, and the API checks admin rights itself.
-- **Settings** — view your account details, check your usage, and pick a light, dark, funky, terminal or system theme. Usage statistics shows what you've spent this calendar month (UTC), how many tokens you've used (broken down into input, cache read and output), and whether you have a monthly spend limit. With a limit, you also see how much of it you've used and how much is left. If your limit is $0, the page tells you that spending is disabled and to contact your Administrator.
+- **Settings** — view your account details, check your usage, and pick a light, dark, funky or system theme. Usage statistics shows what you've spent this calendar month (UTC), how many tokens you've used (broken down into input, cache read and output), and whether you have a monthly spend limit. With a limit, you also see how much of it you've used and how much is left. If your limit is $0, the page tells you that spending is disabled and to contact your Administrator.
 - **Google login** — authentication via Google OAuth.
 
 <table>
@@ -124,5 +124,5 @@ src/
 ├── features/auth/   Google OAuth login
 ├── pages/           Route pages (chat, decisions, login, manage, my documents, playground, settings, privacy, terms)
 ├── services/        API clients, one per endpoint (streaming chat, agents, skills, documents, providers, user, admin)
-└── theme.ts         Light / dark / funky / terminal / system theme handling
+└── theme.ts         Light / dark / funky / system theme handling
 ```
