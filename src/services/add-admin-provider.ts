@@ -1,7 +1,8 @@
 import type { AdminProvider } from './get-admin-providers'
 import { decisionAgentError } from './get-decision-agent'
 
-export type AdminProviderPayload = Omit<AdminProvider, 'id' | 'host'>
+// The API defaults use_responses_api to false and is_active to true
+export type AdminProviderPayload = Omit<AdminProvider, 'id' | 'host' | 'use_responses_api' | 'is_active'>
 
 export async function addAdminProvider(provider: AdminProviderPayload): Promise<AdminProvider> {
     const applicationKey = import.meta.env.VITE_API_KEY

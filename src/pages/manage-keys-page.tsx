@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AppHeader } from '../components/app-header'
+import { EditToggleButton } from '../components/edit-toggle-button'
 import { addAdminProviderKey } from '../services/add-admin-provider-key'
 import { getAdminProviderKeys, type AdminProviderKeyStatus } from '../services/get-admin-provider-keys'
 import { getUser, isAdmin } from '../services/get-user'
@@ -22,6 +23,16 @@ function parseUtc(value: string): Date {
     return new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(value) ? value : `${value}Z`)
 }
 
+function formatFullDate(date: Date): string {
+    return date.toLocaleString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    })
+}
+
 function KeyIcon() {
     return (
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ui-500">
@@ -40,6 +51,7 @@ export function ManageKeysPage() {
     const [expiryInputs, setExpiryInputs] = useState<Record<string, number>>({})
     const [savingId, setSavingId] = useState<string | null>(null)
     const [saveErrors, setSaveErrors] = useState<Record<string, string>>({})
+    const [expandedId, setExpandedId] = useState<string | null>(null)
 
     useEffect(() => {
         getUser()
@@ -86,6 +98,7 @@ export function ManageKeysPage() {
             })
             setKeyInputs(prev => ({ ...prev, [provider.provider_id]: '' }))
             setExpiryInputs(prev => ({ ...prev, [provider.provider_id]: DEFAULT_EXPIRY_DAYS }))
+            setExpandedId(prev => prev === provider.provider_id ? null : prev)
             // Reload rather than patch locally: the response lacks the key ID
             await loadProviders()
         } catch (err) {
@@ -123,18 +136,14 @@ export function ManageKeysPage() {
                                 const id = provider.provider_id
                                 const keyInput = keyInputs[id] ?? ''
                                 const saving = savingId === id
+                                const expanded = expandedId === id
                                 return (
                                     <div key={id} className="rounded-lg border border-ui-800 bg-ui-900 px-3 py-2">
                                         <div className="flex items-center gap-2.5">
                                             <KeyIcon />
-                                            <div className="flex min-w-0 flex-1 items-baseline gap-2">
-                                                <p className="truncate text-sm text-ui-50">{provider.provider_name}</p>
-                                                {provider.api_key_configured && provider.api_key_short && (
-                                                    <code className="truncate font-mono text-xs text-ui-500">
-                                                        {'// '}[{provider.api_key_short}…]
-                                                    </code>
-                                                )}
-                                            </div>
+                                            <p className="min-w-0 flex-1 truncate text-sm text-ui-50" title={provider.provider_name}>
+                                                {provider.provider_name}
+                                            </p>
                                             {provider.api_key_configured ? (
                                                 <ConfiguredPill expiresAt={provider.expires_at} />
                                             ) : (
@@ -142,19 +151,38 @@ export function ManageKeysPage() {
                                                     Not configured
                                                 </span>
                                             )}
+                                            <EditToggleButton
+                                                expanded={expanded}
+                                                disabled={saving}
+                                                label={provider.api_key_configured
+                                                    ? `Show the API key for ${provider.provider_name}`
+                                                    : `Add an API key for ${provider.provider_name}`}
+                                                onClick={() => setExpandedId(prev => prev === id ? null : id)}
+                                            />
                                         </div>
 
-                                        {!provider.api_key_configured && (
+                                        {expanded && provider.api_key_configured && <KeyDetails provider={provider} />}
+
+                                        {expanded && !provider.api_key_configured && (
                                             <form
                                                 onSubmit={e => {
                                                     e.preventDefault()
                                                     handleSave(provider)
                                                 }}
-                                                className="mt-2 flex flex-col gap-2 sm:flex-row"
+                                                className="mt-2 flex flex-col gap-2 border-t border-ui-800/60 pt-2 sm:flex-row"
                                             >
                                                 <input
-                                                    type="password"
+                                                    // Plain text: a password field makes browsers offer to save or fill a login
+                                                    type="text"
+                                                    autoFocus
                                                     autoComplete="off"
+                                                    autoCapitalize="off"
+                                                    autoCorrect="off"
+                                                    spellCheck={false}
+                                                    // Keeps 1Password, LastPass and Bitwarden from offering to fill it
+                                                    data-1p-ignore
+                                                    data-lpignore="true"
+                                                    data-bwignore
                                                     value={keyInput}
                                                     onChange={e => setKeyInputs(prev => ({ ...prev, [id]: e.target.value }))}
                                                     placeholder="Enter API key…"
@@ -183,7 +211,7 @@ export function ManageKeysPage() {
                                                 </div>
                                             </form>
                                         )}
-                                        {saveErrors[id] && <p className="mt-1.5 text-xs text-red-400">{saveErrors[id]}</p>}
+                                        {expanded && saveErrors[id] && <p className="mt-1.5 text-xs text-red-400">{saveErrors[id]}</p>}
                                     </div>
                                 )
                             })
@@ -192,6 +220,31 @@ export function ManageKeysPage() {
 
                 </div>
             </div>
+        </div>
+    )
+}
+
+function KeyDetails({ provider }: { provider: AdminProviderKeyStatus }) {
+    const expires = provider.expires_at ? parseUtc(provider.expires_at) : null
+    return (
+        <div className="mt-2 border-t border-ui-800/60 pt-2 text-xs">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                <dt className="text-ui-500">Key</dt>
+                <dd className="min-w-0 break-all font-mono text-ui-300">
+                    {provider.api_key_short ? `${provider.api_key_short}…` : 'Unknown'}
+                </dd>
+                <dt className="text-ui-500">Expires</dt>
+                <dd className="text-ui-300 tabular-nums">
+                    {expires && !isNaN(expires.getTime()) ? (
+                        <time dateTime={provider.expires_at ?? undefined}>{formatFullDate(expires)}</time>
+                    ) : (
+                        'Never'
+                    )}
+                </dd>
+            </dl>
+            <p className="mt-2 text-ui-500">
+                This key can't be changed until it expires. To stop using it now, disable the provider.
+            </p>
         </div>
     )
 }
@@ -211,13 +264,7 @@ function ConfiguredPill({ expiresAt }: { expiresAt?: string | null }) {
 
     const expired = date.getTime() < now
     const shortDate = date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
-    const fullDate = date.toLocaleString(undefined, {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    })
+    const fullDate = formatFullDate(date)
 
     return (
         <span

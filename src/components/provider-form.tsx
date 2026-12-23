@@ -1,6 +1,8 @@
 import { useId, useState } from 'react'
 import type { AdminProviderPayload } from '../services/add-admin-provider'
-import { LANGCHAIN_CONNECTIONS, type LangChainCon } from '../services/get-admin-providers'
+import { LANGCHAIN_CONNECTIONS, type AdminProvider, type LangChainCon } from '../services/get-admin-providers'
+import type { AdminProviderUpdate } from '../services/update-admin-provider'
+import { DeleteButton } from './delete-button'
 
 type ProviderFormProps = {
     onSave: (provider: AdminProviderPayload) => Promise<boolean>
@@ -196,5 +198,99 @@ export function ProviderForm({ onSave }: ProviderFormProps) {
                 </button>
             </div>
         </div>
+    )
+}
+
+type ProviderEditFormProps = {
+    provider: AdminProvider
+    deleting: boolean
+    onSave: (update: AdminProviderUpdate) => Promise<void>
+    onCancel: () => void
+    onDelete: () => void
+}
+
+// Only the fields the API lets you change after a provider is added
+export function ProviderEditForm({ provider, deleting, onSave, onCancel, onDelete }: ProviderEditFormProps) {
+    const idPrefix = useId()
+    const [baseUrl, setBaseUrl] = useState(provider.base_url)
+    const [useResponsesApi, setUseResponsesApi] = useState(provider.use_responses_api)
+    const [saving, setSaving] = useState(false)
+
+    // The Responses API is a ChatOpenAI option; other connections ignore it
+    const isOpenAi = provider.langchain_con === 'ChatOpenAI'
+    const trimmedUrl = baseUrl.trim()
+    const urlInvalid = trimmedUrl.length > 0 && !isHttpUrl(trimmedUrl)
+    const urlChanged = trimmedUrl !== provider.base_url
+    const responsesChanged = isOpenAi && useResponsesApi !== provider.use_responses_api
+    const canSave = trimmedUrl.length > 0 && !urlInvalid && (urlChanged || responsesChanged) && !saving && !deleting
+
+    async function handleSubmit(e: React.FormEvent) {
+        e.preventDefault()
+        if (!canSave) return
+        setSaving(true)
+        await onSave({
+            ...(urlChanged ? { base_url: trimmedUrl } : {}),
+            ...(responsesChanged ? { use_responses_api: useResponsesApi } : {}),
+        })
+        setSaving(false)
+    }
+
+    return (
+        <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+                <label htmlFor={`${idPrefix}-url`} className="block text-sm font-medium text-ui-300">
+                    Base URL
+                </label>
+                <input
+                    id={`${idPrefix}-url`}
+                    type="url"
+                    value={baseUrl}
+                    onChange={e => setBaseUrl(e.target.value)}
+                    maxLength={BASE_URL_MAX_LENGTH}
+                    autoComplete="off"
+                    spellCheck={false}
+                    aria-invalid={urlInvalid}
+                    className={inputClassName}
+                />
+                {urlInvalid && <p className="mt-1.5 text-xs text-red-400">Enter a valid http(s) URL.</p>}
+            </div>
+            {isOpenAi && (
+                <div>
+                    <span id={`${idPrefix}-api`} className="block text-sm font-medium text-ui-300">
+                        Chat API
+                    </span>
+                    <SegmentedControl
+                        labelId={`${idPrefix}-api`}
+                        value={useResponsesApi}
+                        onChange={setUseResponsesApi}
+                        options={[{ label: 'Chat Completions', value: false }, { label: 'Responses', value: true }]}
+                    />
+                    <p className="mt-1.5 text-xs text-ui-500">Only pick Responses for providers that implement /v1/responses, such as OpenAI.</p>
+                </div>
+            )}
+            <p className="text-xs text-ui-500">
+                The name, connection type, hosting, API key requirement and MAC address can't be changed once a provider is added.
+            </p>
+            <div className="flex items-center gap-2">
+                <button
+                    type="submit"
+                    disabled={!canSave}
+                    className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-ui-700 bg-ui-800 px-4 py-2 text-sm font-medium text-ui-300 transition hover:border-ui-600 hover:text-ui-50 disabled:pointer-events-none disabled:opacity-50"
+                >
+                    {saving ? 'Saving…' : 'Save changes'}
+                </button>
+                <button
+                    type="button"
+                    onClick={onCancel}
+                    disabled={saving}
+                    className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-ui-400 transition hover:text-ui-50 disabled:pointer-events-none disabled:opacity-50"
+                >
+                    Cancel
+                </button>
+                <DeleteButton onClick={onDelete} disabled={saving || deleting} className="ml-auto">
+                    {deleting ? 'Deleting…' : 'Delete'}
+                </DeleteButton>
+            </div>
+        </form>
     )
 }

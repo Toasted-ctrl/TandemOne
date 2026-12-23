@@ -12,6 +12,7 @@ import { getUser, isAdmin } from '../services/get-user'
 import type { UserSpendLimit } from '../services/get-user-spend'
 import { updateAdminUserSpendLimit, type AdminUserSpendLimitUpdate } from '../services/update-admin-user-spend-limit'
 import { normalizeDecimalInput } from '../utils/decimal-input'
+import { noAutofillInputClassName, noAutofillInputProps } from '../utils/no-autofill-input'
 import { shortUserId } from '../utils/short-user-id'
 import { tokenFormatter, usdFormatter } from '../utils/usage-format'
 
@@ -110,13 +111,13 @@ export function ManageSpendPage() {
                         className="mt-3 flex gap-2"
                     >
                         <input
-                            type="email"
-                            autoComplete="off"
+                            {...noAutofillInputProps}
+                            inputMode="email"
                             value={emailInput}
                             onChange={e => setEmailInput(e.target.value)}
                             placeholder="user@example.com"
                             aria-label="Email address of the user"
-                            className={`${inputClassName} min-w-0 flex-1`}
+                            className={`${inputClassName} ${noAutofillInputClassName} min-w-0 flex-1`}
                         />
                         <button
                             type="submit"

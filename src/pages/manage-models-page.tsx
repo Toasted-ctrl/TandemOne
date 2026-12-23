@@ -415,6 +415,11 @@ export function ManageModelsPage() {
     }
 
     async function handleToggleActive(model: AdminModel, isActive: boolean) {
+        // The switch is easy to hit by accident and takes effect for everyone at once
+        const message = isActive
+            ? `Enable "${model.name}" on ${model.provider_name}? Users and agents will be able to use it again.`
+            : `Disable "${model.name}" on ${model.provider_name}? It will no longer be available to users or agents until it's enabled again.`
+        if (!window.confirm(message)) return
         setRowError(null)
         setBusy(model.id, true)
         try {
@@ -495,9 +500,14 @@ export function ManageModelsPage() {
                             {providers === null && <option value="">Loading…</option>}
                             {providers?.length === 0 && <option value="">No providers</option>}
                             {providers?.map(p => (
-                                <option key={p.id} value={p.id}>{p.name}</option>
+                                <option key={p.id} value={p.id}>{p.name}{p.is_active ? '' : ' (disabled)'}</option>
                             ))}
                         </select>
+                        {provider && !provider.is_active && (
+                            <p className="mt-1.5 text-xs text-amber-400">
+                                This provider is disabled, so none of its models are available until it's enabled again on the Providers page.
+                            </p>
+                        )}
                     </div>
 
                     <div className="mt-4 flex gap-1 rounded-lg bg-ui-900 p-1 border border-ui-800">

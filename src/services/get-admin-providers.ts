@@ -15,6 +15,10 @@ export type AdminProvider = {
     internal: boolean
     requires_api_key: boolean
     langchain_con: LangChainCon
+    // Only applies to ChatOpenAI: use the Responses API (/v1/responses) instead of Chat Completions
+    use_responses_api: boolean
+    // A disabled provider keeps its models, but none of them can be used until it's enabled again
+    is_active: boolean
     mac_address: string | null
     host: string | null
 }

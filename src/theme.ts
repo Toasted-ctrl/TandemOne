@@ -1,16 +1,16 @@
 import { useState } from "react"
 
-export type ThemePreference = "light" | "dark" | "funky" | "terminal" | "system"
+export type ThemePreference = "light" | "dark" | "funky" | "system"
 
 const STORAGE_KEY = "theme"
-const THEME_COLORS = { light: "#f6f5f2", dark: "#0a0a0b", funky: "#12052a", terminal: "#110c08" }
+const THEME_COLORS = { light: "#f6f5f2", dark: "#0a0a0b", funky: "#12052a" }
 // Styled themes are dark variants: each gets its own class on <html> on top of `.dark`
-const STYLED_THEMES = ["funky", "terminal"] as const
+const STYLED_THEMES = ["funky"] as const
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)")
 
 export function getThemePreference(): ThemePreference {
     const stored = localStorage.getItem(STORAGE_KEY)
-    return stored === "light" || stored === "dark" || stored === "funky" || stored === "terminal" ? stored : "system"
+    return stored === "light" || stored === "dark" || stored === "funky" ? stored : "system"
 }
 
 // Mirrors the inline script in index.html, which runs before first paint.

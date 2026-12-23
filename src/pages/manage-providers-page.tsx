@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ActiveSwitch } from '../components/active-switch'
 import { AppHeader } from '../components/app-header'
-import { ProviderForm } from '../components/provider-form'
+import { EditToggleButton } from '../components/edit-toggle-button'
+import { ProviderEditForm, ProviderForm } from '../components/provider-form'
 import { addAdminProvider, type AdminProviderPayload } from '../services/add-admin-provider'
 import { deleteAdminProvider } from '../services/delete-admin-provider'
 import { getAdminProviders, LANGCHAIN_CONNECTIONS, type AdminProvider } from '../services/get-admin-providers'
 import { getUser, isAdmin } from '../services/get-user'
+import { updateAdminProvider, type AdminProviderUpdate } from '../services/update-admin-provider'
 
 // Matches Tailwind's `sm` breakpoint; the add panel starts expanded on wider screens only
 const WIDE_SCREEN_QUERY = '(min-width: 640px)'
@@ -38,8 +41,14 @@ export function ManageProvidersPage() {
     const [providersLoading, setProvidersLoading] = useState(true)
     const [loadError, setLoadError] = useState(false)
     const [saveError, setSaveError] = useState<string | null>(null)
-    const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set())
-    const [deleteError, setDeleteError] = useState<string | null>(null)
+    const [busyIds, setBusyIds] = useState<Set<string>>(new Set())
+    // Errors from the switches in the list, shown above it
+    const [rowError, setRowError] = useState<string | null>(null)
+    // The provider whose edit panel is open; one at a time
+    const [editingId, setEditingId] = useState<string | null>(null)
+    const [deletingId, setDeletingId] = useState<string | null>(null)
+    // Errors from saving or deleting in the open edit panel, shown inside it
+    const [editError, setEditError] = useState<string | null>(null)
 
     useEffect(() => {
         getUser()
@@ -74,22 +83,69 @@ export function ManageProvidersPage() {
         return true
     }
 
+    function setBusy(id: string, busy: boolean) {
+        setBusyIds(prev => {
+            const next = new Set(prev)
+            if (busy) next.add(id)
+            else next.delete(id)
+            return next
+        })
+    }
+
+    function replaceProvider(updated: AdminProvider) {
+        setProviders(prev => prev.map(p => p.id === updated.id ? updated : p).sort(compareProviders))
+    }
+
+    async function handleToggleActive(provider: AdminProvider, isActive: boolean) {
+        // The switch is easy to hit by accident and takes effect for everyone at once
+        const message = isActive
+            ? `Enable the provider "${provider.name}"? Its enabled models will be available to users and agents again.`
+            : `Disable the provider "${provider.name}"? None of its models will be available to users or agents until it's enabled again.`
+        if (!window.confirm(message)) return
+        setRowError(null)
+        setBusy(provider.id, true)
+        try {
+            replaceProvider(await updateAdminProvider(provider.id, { is_active: isActive }))
+        } catch (err) {
+            setRowError(err instanceof Error ? err.message : 'Update failed')
+        } finally {
+            setBusy(provider.id, false)
+        }
+    }
+
+    function toggleEditing(id: string) {
+        setEditError(null)
+        setEditingId(prev => prev === id ? null : id)
+    }
+
+    async function handleEdit(provider: AdminProvider, update: AdminProviderUpdate) {
+        setEditError(null)
+        setBusy(provider.id, true)
+        try {
+            replaceProvider(await updateAdminProvider(provider.id, update))
+            setEditingId(null)
+        } catch (err) {
+            setEditError(err instanceof Error ? err.message : 'Update failed')
+        } finally {
+            setBusy(provider.id, false)
+        }
+    }
+
     async function handleDelete(provider: AdminProvider) {
-        if (!window.confirm(`Delete the provider "${provider.name}"? Its models will no longer be reachable. This can't be undone.`)) return
-        setDeleteError(null)
-        setDeletingIds(prev => new Set(prev).add(provider.id))
+        if (!window.confirm(`Delete the provider "${provider.name}"? Its models will no longer be reachable. To keep it but block its use, disable it instead. This can't be undone.`)) return
+        setEditError(null)
+        setBusy(provider.id, true)
+        setDeletingId(provider.id)
         try {
             await deleteAdminProvider(provider.id)
             setProviders(prev => prev.filter(p => p.id !== provider.id))
+            setEditingId(null)
         } catch (err) {
             // Leave the item in place so the user can retry
-            setDeleteError(err instanceof Error ? err.message : 'Delete failed')
+            setEditError(err instanceof Error ? err.message : 'Delete failed')
         } finally {
-            setDeletingIds(prev => {
-                const next = new Set(prev)
-                next.delete(provider.id)
-                return next
-            })
+            setBusy(provider.id, false)
+            setDeletingId(null)
         }
     }
 
@@ -131,7 +187,7 @@ export function ManageProvidersPage() {
 
                     <div className="mt-6 space-y-2">
                         <h2 className="text-sm font-medium text-ui-400">Providers</h2>
-                        {deleteError && <p className="text-xs text-red-400">{deleteError}</p>}
+                        {rowError && <p className="text-xs text-red-400">{rowError}</p>}
                         {providersLoading ? (
                             <p className="text-xs text-ui-500">Loading…</p>
                         ) : loadError ? (
@@ -139,38 +195,52 @@ export function ManageProvidersPage() {
                         ) : providers.length === 0 ? (
                             <p className="text-xs text-ui-500">No providers have been added yet.</p>
                         ) : (
-                            providers.map(provider => (
-                                <div
-                                    key={provider.id}
-                                    className="flex items-center gap-3 rounded-lg border border-ui-800 bg-ui-900 px-4 py-3"
-                                >
-                                    <ProviderIcon />
-                                    <div className="min-w-0 flex-1">
-                                        <p className="truncate text-sm text-ui-50">{provider.name}</p>
-                                        <p className="truncate font-mono text-xs text-ui-600" title={provider.base_url}>{provider.base_url}</p>
-                                        <p className="mt-0.5 truncate text-xs text-ui-500">
-                                            {connectionLabel(provider)}
-                                            {' · '}{provider.internal ? 'Internal' : 'External'}
-                                            {' · '}{provider.requires_api_key ? 'API key required' : 'No API key'}
-                                            {provider.mac_address && <>{' · '}<span className="font-mono">{provider.mac_address}</span></>}
-                                        </p>
+                            providers.map(provider => {
+                                const busy = busyIds.has(provider.id)
+                                const editing = editingId === provider.id
+                                return (
+                                    <div key={provider.id} className="rounded-lg border border-ui-800 bg-ui-900">
+                                        <div className="flex items-center gap-3 px-4 py-3">
+                                            <ProviderIcon />
+                                            <div className={`min-w-0 flex-1 ${provider.is_active ? '' : 'opacity-50'}`}>
+                                                <p className="truncate text-sm text-ui-50">{provider.name}</p>
+                                                <p className="truncate font-mono text-xs text-ui-600" title={provider.base_url}>{provider.base_url}</p>
+                                                <p className="mt-0.5 truncate text-xs text-ui-500">
+                                                    {connectionLabel(provider)}
+                                                    {provider.langchain_con === 'ChatOpenAI' && provider.use_responses_api && ' · Responses API'}
+                                                    {' · '}{provider.internal ? 'Internal' : 'External'}
+                                                    {' · '}{provider.requires_api_key ? 'API key required' : 'No API key'}
+                                                    {provider.mac_address && <>{' · '}<span className="font-mono">{provider.mac_address}</span></>}
+                                                </p>
+                                            </div>
+                                            <ActiveSwitch
+                                                checked={provider.is_active}
+                                                disabled={busy}
+                                                label={`Enable ${provider.name}`}
+                                                onChange={checked => handleToggleActive(provider, checked)}
+                                            />
+                                            <EditToggleButton
+                                                expanded={editing}
+                                                disabled={busy}
+                                                label={`Edit ${provider.name}`}
+                                                onClick={() => toggleEditing(provider.id)}
+                                            />
+                                        </div>
+                                        {editing && (
+                                            <div className="border-t border-ui-800/60 px-4 pb-4 pt-3">
+                                                <ProviderEditForm
+                                                    provider={provider}
+                                                    deleting={deletingId === provider.id}
+                                                    onSave={update => handleEdit(provider, update)}
+                                                    onCancel={() => setEditingId(null)}
+                                                    onDelete={() => handleDelete(provider)}
+                                                />
+                                                {editError && <p className="mt-3 text-xs text-red-400">{editError}</p>}
+                                            </div>
+                                        )}
                                     </div>
-                                    <button
-                                        onClick={() => handleDelete(provider)}
-                                        disabled={deletingIds.has(provider.id)}
-                                        aria-label={`Delete ${provider.name}`}
-                                        className="shrink-0 cursor-pointer rounded-md p-1.5 text-ui-500 transition hover:bg-ui-800 hover:text-red-400 disabled:pointer-events-none disabled:opacity-50"
-                                    >
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                            <polyline points="3 6 5 6 21 6" />
-                                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                                            <path d="M10 11v6" />
-                                            <path d="M14 11v6" />
-                                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            ))
+                                )
+                            })
                         )}
                     </div>
                 </div>

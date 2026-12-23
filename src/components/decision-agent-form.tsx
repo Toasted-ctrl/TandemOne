@@ -2,11 +2,9 @@ import { useEffect, useId, useState } from 'react'
 import { ChatModelSelector } from './chat-model-selector'
 import type { DecisionAgentPayload, DecisionQuestion, DecisionState } from '../services/get-decision-agent'
 import type { ProvidersOffering } from '../services/get-models'
-import type { ProviderConfiguration } from '../services/get-provider-configuration'
 
 type DecisionAgentFormProps = {
     offerings: ProvidersOffering | null
-    providerConfigs: ProviderConfiguration[]
     onSave: (agent: DecisionAgentPayload) => Promise<boolean>
     // When set, the form edits this agent instead of creating a new one
     initialAgent?: DecisionAgentPayload
@@ -299,7 +297,7 @@ function QuestionEditor({ question, index, duplicateName, onChange, onRemove }: 
     )
 }
 
-export function DecisionAgentForm({ offerings, providerConfigs, onSave, initialAgent, onCancel, onDirtyChange }: DecisionAgentFormProps) {
+export function DecisionAgentForm({ offerings, onSave, initialAgent, onCancel, onDirtyChange }: DecisionAgentFormProps) {
     // The create and edit forms can be in the DOM together, so ids must be unique
     const idPrefix = useId()
     const [name, setName] = useState(initialAgent?.name ?? '')
@@ -403,7 +401,6 @@ export function DecisionAgentForm({ offerings, providerConfigs, onSave, initialA
                     {offerings ? (
                         <ChatModelSelector
                             offerings={offerings}
-                            providerConfigs={providerConfigs}
                             selectedProvider={provider}
                             selectedModel={model}
                             onSelect={(p, m) => {

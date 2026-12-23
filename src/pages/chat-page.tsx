@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { AppHeader } from "../components/app-header"
 import { ChatInput } from "../components/chat-input"
@@ -6,12 +6,12 @@ import { ChatWindow, type Message, type ContentBlock, type ToolBlock } from "../
 import type { ChatMode } from "../components/chat-mode-toggle"
 import { getAgents, type AgentSummary } from "../services/get-agents"
 import { getProviderModels, modelName, type ProvidersOffering } from "../services/get-models"
-import { getProviderConfiguration, type ProviderConfiguration } from "../services/get-provider-configuration"
 import { getMcps, type Mcp } from "../services/get-mcps"
 import { getModelSampling, type ModelSamplingSupport } from "../services/get-model-sampling"
 import { getPlaygroundAgent, type Agent } from "../services/get-playground-agent"
 import { getUser, type User } from "../services/get-user"
 import { streamAgent, StreamError, type ModelParameters } from "../services/stream-agent"
+import { readLastChatTarget, writeLastChatTarget } from "../utils/last-chat-target"
 
 const GREETINGS: ((name: string) => string)[] = [
     (name) => `Hi ${name}!`,
@@ -40,48 +40,34 @@ function randomGreeting() {
     return GREETINGS[Math.floor(Math.random() * GREETINGS.length)]
 }
 
-const LAST_MODEL_KEY = "lastModel"
-
 type ModelChoice = { provider: string, model: string }
-
-// Read synchronously so chatting can start before the model list has loaded
-function getLastModel(): ModelChoice | null {
-    try {
-        const stored = JSON.parse(localStorage.getItem(LAST_MODEL_KEY) ?? "null")
-        return typeof stored?.provider === "string" && typeof stored?.model === "string" ? stored : null
-    } catch {
-        return null
-    }
-}
 
 // Only true once the lists have loaded and rule the model out, so a remembered model is usable before then
 function isModelUnavailable(
     offerings: ProvidersOffering | null,
-    providerConfigs: ProviderConfiguration[],
     provider: string,
     model: string,
 ): boolean {
     if (!offerings || !provider || !model) return false
-    const offered = offerings.providers[provider]?.chat_completion.some((m) => m.model_id === model)
-    const config = providerConfigs.find((p) => p.name === provider)
-    const needsKey = config?.requires_api_key && !config.api_key_configured
-    return !offered || !!needsKey
+    // A provider that lost its API key is left out of the list, so this also covers that
+    return !offerings.providers[provider]?.chat_completion.some((m) => m.model_id === model)
 }
 
 export function ChatPage() {
     const navigate = useNavigate()
     const [user, setUser] = useState<User | null>(null)
     const [offerings, setOfferings] = useState<ProvidersOffering | null>(null)
-    const [providerConfigs, setProviderConfigs] = useState<ProviderConfiguration[]>([])
     const [messages, setMessages] = useState<Message[]>([])
     const [input, setInput] = useState("")
     const [loading, setLoading] = useState(false)
-    const [mode, setMode] = useState<ChatMode>("model")
-    const [chosenProvider, setChosenProvider] = useState(() => getLastModel()?.provider ?? "")
-    const [chosenModel, setChosenModel] = useState(() => getLastModel()?.model ?? "")
+    // What was used on the last visit, with the names shown then; only read once
+    const [remembered] = useState(readLastChatTarget)
+    const [mode, setMode] = useState<ChatMode>(remembered.mode)
+    const [chosenProvider, setChosenProvider] = useState(remembered.model?.provider ?? "")
+    const [chosenModel, setChosenModel] = useState(remembered.model?.model ?? "")
     // Null until the list is first fetched
     const [agents, setAgents] = useState<AgentSummary[] | null>(null)
-    const [agentId, setAgentId] = useState<string | null>(null)
+    const [agentId, setAgentId] = useState<string | null>(remembered.agent?.id ?? null)
     // Details of the selected agent; may briefly belong to the previous selection while the next one loads
     const [agentDetails, setAgentDetails] = useState<Agent | null>(null)
     const [mcps, setMcps] = useState<Mcp[]>([])
@@ -103,24 +89,52 @@ export function ChatPage() {
             .catch(() => navigate("/login", { replace: true }))
     }, [navigate])
 
-    useEffect(() => {
-        getProviderModels().then(setOfferings).catch(console.error)
-        getProviderConfiguration().then((res) => setProviderConfigs(res.providers)).catch(console.error)
-        getMcps().then((res) => setMcps(res.mcps)).catch(console.error)
+    // Only uses state setters, so it never changes
+    const loadAgents = useCallback(() => {
+        getAgents("All", "Conversational")
+            .then((res) => {
+                setAgents(res.agents)
+                // Drop the selection if the agent is no longer available
+                setAgentId((prev) => prev && res.agents.some((a) => a.id === prev) ? prev : null)
+            })
+            .catch((err) => {
+                console.error(err)
+                setAgents((prev) => prev ?? [])
+            })
     }, [])
 
+    useEffect(() => {
+        getProviderModels().then(setOfferings).catch(console.error)
+        getMcps().then((res) => setMcps(res.mcps)).catch(console.error)
+        // Otherwise only fetched on switching to agent mode
+        if (remembered.mode === "agent") loadAgents()
+    }, [remembered, loadAgents])
+
     // Ignore a remembered model once we know it's no longer offered or its provider lost its API key
-    const chosenUnavailable = isModelUnavailable(offerings, providerConfigs, chosenProvider, chosenModel)
+    const chosenUnavailable = isModelUnavailable(offerings, chosenProvider, chosenModel)
     const provider = chosenUnavailable ? "" : chosenProvider
     const model = chosenUnavailable ? "" : chosenModel
     const samplingSupport = sampling?.provider === provider && sampling.model === model ? sampling.support : null
 
+    // The remembered names stand in until the lists load, then the current names take over
+    const rememberedModelName = remembered.model?.provider === provider && remembered.model.model === model
+        ? remembered.model.name
+        : undefined
+    const currentModelName = model ? modelName(offerings, provider, model, rememberedModelName) : undefined
+    // A loaded list drops an agent that's gone, so this only outlives loading if the list failed to load
+    const agentName = agents?.find((a) => a.id === agentId)?.name
+        ?? ((agentId && agentId === remembered.agent?.id && remembered.agent.name) || undefined)
+
+    // Also forgets a model or agent once we know it's no longer available, as both are cleared then
     useEffect(() => {
-        if (chosenUnavailable) localStorage.removeItem(LAST_MODEL_KEY)
-    }, [chosenUnavailable])
+        writeLastChatTarget({
+            mode,
+            model: provider && model ? { provider, model, name: currentModelName ?? "" } : null,
+            agent: agentId ? { id: agentId, name: agentName ?? "" } : null,
+        })
+    }, [mode, provider, model, currentModelName, agentId, agentName])
 
     function handleModelSelect(nextProvider: string, nextModel: string) {
-        localStorage.setItem(LAST_MODEL_KEY, JSON.stringify({ provider: nextProvider, model: nextModel }))
         setChosenProvider(nextProvider)
         setChosenModel(nextModel)
     }
@@ -157,23 +171,11 @@ export function ChatPage() {
 
     function handleModeChange(next: ChatMode) {
         setMode(next)
-        if (next !== "agent") return
-
         // Refetch on every switch so newly created or shared agents show up
-        getAgents("All", "Conversational")
-            .then((res) => {
-                setAgents(res.agents)
-                // Drop the selection if the agent is no longer available
-                setAgentId((prev) => prev && res.agents.some((a) => a.id === prev) ? prev : null)
-            })
-            .catch((err) => {
-                console.error(err)
-                setAgents((prev) => prev ?? [])
-            })
+        if (next === "agent") loadAgents()
     }
 
-    const agentName = agents?.find((a) => a.id === agentId)?.name
-    const assistantName = mode === "agent" ? agentName : model ? modelName(offerings, provider, model) : undefined
+    const assistantName = mode === "agent" ? agentName : currentModelName
     const assistantDescription = mode === "agent" && agentDetails?.id === agentId ? agentDetails.description : null
 
     async function handleSend() {
@@ -345,12 +347,13 @@ export function ChatPage() {
                 mode={mode}
                 onModeChange={handleModeChange}
                 offerings={offerings}
-                providerConfigs={providerConfigs}
                 provider={provider}
                 model={model}
+                modelName={currentModelName}
                 onModelSelect={handleModelSelect}
                 agents={agents}
                 agentId={agentId}
+                agentName={agentName}
                 onAgentSelect={setAgentId}
                 mcps={mcps}
                 selectedMcps={selectedMcps}

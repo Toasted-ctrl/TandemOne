@@ -5,13 +5,15 @@ type ChatAgentSelectorProps = {
     // Null while the list is loading
     agents: AgentSummary[] | null
     selectedAgentId: string | null
+    // Shown until the list has loaded, e.g. the name remembered from the last visit
+    selectedAgentName?: string
     onSelect: (agentId: string) => void
     placement?: "up" | "down"
     // Heading of the dropdown list
     label?: string
 }
 
-export function ChatAgentSelector({ agents, selectedAgentId, onSelect, placement = "up", label = "Agents" }: ChatAgentSelectorProps) {
+export function ChatAgentSelector({ agents, selectedAgentId, selectedAgentName, onSelect, placement = "up", label = "Agents" }: ChatAgentSelectorProps) {
     const [open, setOpen] = useState(false)
     const containerRef = useRef<HTMLDivElement>(null)
 
@@ -27,17 +29,18 @@ export function ChatAgentSelector({ agents, selectedAgentId, onSelect, placement
         }
     }, [open])
 
-    const selectedAgent = agents?.find((a) => a.id === selectedAgentId)
+    const selectedName = agents?.find((a) => a.id === selectedAgentId)?.name
+        ?? ((selectedAgentId && selectedAgentName) || undefined)
 
     return (
         <div ref={containerRef} className="relative min-w-0">
             <button
                 type="button"
                 onClick={() => setOpen((v) => !v)}
-                title={selectedAgent?.name}
+                title={selectedName}
                 className={`
                     flex max-w-44 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition sm:max-w-64
-                    ${selectedAgent
+                    ${selectedName
                         ? "bg-brand-500/10 text-brand-300 hover:bg-brand-500/15"
                         : "text-ui-300 hover:bg-ui-700 hover:text-ui-100"
                     }
@@ -49,7 +52,7 @@ export function ChatAgentSelector({ agents, selectedAgentId, onSelect, placement
                     <circle cx="12" cy="3" r="1" />
                     <path d="M9 13v2M15 13v2" />
                 </svg>
-                <span className="min-w-0 truncate">{selectedAgent?.name ?? "Pick agent"}</span>
+                <span className="min-w-0 truncate">{selectedName ?? "Pick agent"}</span>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="ml-0.5 shrink-0 opacity-40">
                     <path d="M6 9l6 6 6-6" />
                 </svg>

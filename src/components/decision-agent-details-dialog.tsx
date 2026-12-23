@@ -2,13 +2,11 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { DecisionAgentForm } from './decision-agent-form'
 import { getDecisionAgent, type DecisionAgent, type DecisionAgentPayload, type DecisionQuestion } from '../services/get-decision-agent'
 import { modelName, type ProvidersOffering } from '../services/get-models'
-import type { ProviderConfiguration } from '../services/get-provider-configuration'
 import { updateDecisionAgent } from '../services/update-decision-agent'
 
 type DecisionAgentDetailsDialogProps = {
     agentId: string
     offerings: ProvidersOffering | null
-    providerConfigs: ProviderConfiguration[]
     onClose: () => void
     onUpdated: (agent: DecisionAgent) => void
 }
@@ -49,7 +47,7 @@ export function QuestionDetails({ question }: { question: DecisionQuestion }) {
     )
 }
 
-export function DecisionAgentDetailsDialog({ agentId, offerings, providerConfigs, onClose, onUpdated }: DecisionAgentDetailsDialogProps) {
+export function DecisionAgentDetailsDialog({ agentId, offerings, onClose, onUpdated }: DecisionAgentDetailsDialogProps) {
     const [agent, setAgent] = useState<DecisionAgent | null>(null)
     const [error, setError] = useState<string | null>(null)
 
@@ -166,7 +164,6 @@ export function DecisionAgentDetailsDialog({ agentId, offerings, providerConfigs
                         <div>
                             <DecisionAgentForm
                                 offerings={offerings}
-                                providerConfigs={providerConfigs}
                                 initialAgent={agent}
                                 onSave={handleSave}
                                 onCancel={cancelEditing}

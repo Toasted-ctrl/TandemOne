@@ -3,7 +3,6 @@ import { AgentForm } from './agent-form'
 import { getPlaygroundAgent, type Agent, type AgentPayload } from '../services/get-playground-agent'
 import type { Mcp } from '../services/get-mcps'
 import { modelName, type ProvidersOffering } from '../services/get-models'
-import type { ProviderConfiguration } from '../services/get-provider-configuration'
 import { updatePlaygroundAgent } from '../services/update-playground-agent'
 
 type AgentDetailsDialogProps = {
@@ -11,7 +10,6 @@ type AgentDetailsDialogProps = {
     // Used to show MCP names instead of ids
     mcps: Mcp[]
     offerings: ProvidersOffering | null
-    providerConfigs: ProviderConfiguration[]
     onClose: () => void
     onUpdated: (agent: Agent) => void
 }
@@ -24,7 +22,7 @@ function Pill({ children }: { children: ReactNode }) {
     return <span className="rounded bg-ui-800 px-2 py-0.5 text-xs text-ui-300">{children}</span>
 }
 
-export function AgentDetailsDialog({ agentId, mcps, offerings, providerConfigs, onClose, onUpdated }: AgentDetailsDialogProps) {
+export function AgentDetailsDialog({ agentId, mcps, offerings, onClose, onUpdated }: AgentDetailsDialogProps) {
     const [agent, setAgent] = useState<Agent | null>(null)
     const [error, setError] = useState<string | null>(null)
 
@@ -173,7 +171,6 @@ export function AgentDetailsDialog({ agentId, mcps, offerings, providerConfigs, 
                         <div>
                             <AgentForm
                                 offerings={offerings}
-                                providerConfigs={providerConfigs}
                                 mcps={mcps}
                                 initialAgent={agent}
                                 onSave={handleSave}

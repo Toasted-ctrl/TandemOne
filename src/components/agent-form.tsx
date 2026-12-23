@@ -6,13 +6,11 @@ import { WebSearchToggle } from './web-search-toggle'
 import type { AgentPayload } from '../services/get-playground-agent'
 import type { Mcp } from '../services/get-mcps'
 import type { ProvidersOffering } from '../services/get-models'
-import type { ProviderConfiguration } from '../services/get-provider-configuration'
 import { getModelSampling, type ModelSamplingSupport } from '../services/get-model-sampling'
 import type { ModelParameters } from '../services/stream-agent'
 
 type AgentFormProps = {
     offerings: ProvidersOffering | null
-    providerConfigs: ProviderConfiguration[]
     mcps: Mcp[]
     onSave: (agent: AgentPayload) => Promise<boolean>
     // When set, the form edits this agent instead of creating a new one
@@ -27,7 +25,7 @@ const inputClassName = 'mt-1.5 w-full rounded-lg border border-ui-700 bg-ui-800 
 
 const DEFAULT_PARAMETERS: ModelParameters = { temperature: null, top_p: null, top_k: null }
 
-export function AgentForm({ offerings, providerConfigs, mcps, onSave, initialAgent, onCancel, onDirtyChange, allowUnchangedSave }: AgentFormProps) {
+export function AgentForm({ offerings, mcps, onSave, initialAgent, onCancel, onDirtyChange, allowUnchangedSave }: AgentFormProps) {
     // The create and edit forms can be in the DOM at the same time, so ids must be unique
     const idPrefix = useId()
     const [name, setName] = useState(initialAgent?.name ?? '')
@@ -154,7 +152,6 @@ export function AgentForm({ offerings, providerConfigs, mcps, onSave, initialAge
                     {offerings ? (
                         <ChatModelSelector
                             offerings={offerings}
-                            providerConfigs={providerConfigs}
                             selectedProvider={provider}
                             selectedModel={model}
                             onSelect={(p, m) => {

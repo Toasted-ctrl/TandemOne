@@ -8,7 +8,6 @@ const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
     { value: "light", label: "Light" },
     { value: "dark", label: "Dark" },
     { value: "funky", label: "Funky" },
-    { value: "terminal", label: "Terminal" },
     { value: "system", label: "System" },
 ]
 
@@ -86,7 +85,7 @@ export function SettingsPage() {
                             </div>
                             <div>
                                 <span className="text-sm font-medium text-ui-50">Appearance</span>
-                                <p className="text-xs text-ui-500">Light, dark, funky, terminal, or follow your device</p>
+                                <p className="text-xs text-ui-500">Light, dark, funky, or follow your device</p>
                             </div>
                         </div>
                         <div role="radiogroup" aria-label="Theme" className="flex gap-1">
@@ -112,6 +111,16 @@ export function SettingsPage() {
                         </div>
                     </div>
                 </div>
+
+                <p className="mt-8 text-center text-xs text-ui-500">
+                    <Link to="/terms" state={{ from: "settings" }} className="text-ui-400 underline underline-offset-2 transition-colors hover:text-ui-50">
+                        Terms of Service
+                    </Link>
+                    {" · "}
+                    <Link to="/privacy" state={{ from: "settings" }} className="text-ui-400 underline underline-offset-2 transition-colors hover:text-ui-50">
+                        Privacy Policy
+                    </Link>
+                </p>
             </div>
             </div>
         </div>
