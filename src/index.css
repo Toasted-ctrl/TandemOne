@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* Self-hosted fonts for the Atelier theme; browsers only download them when it is active */
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 @plugin "@tailwindcss/typography";
 
 /* Dark mode is driven by a `.dark` class on <html> (see src/theme.ts) */
@@ -231,7 +234,7 @@
     --color-amber-950: #fff0cf;
 }
 :root.atelier body {
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     line-height: 1.6;
 }
 
@@ -242,7 +245,7 @@
 
 :root.atelier :is(button, [role="button"], [role="radio"]),
 :root.atelier nav :is(p, a, .uppercase) {
-    font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+    font-family: "JetBrains Mono Variable", "SFMono-Regular", Consolas, monospace;
 }
 
 :root.atelier :focus-visible {
