@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, type KeyboardEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { AppHeader } from "../components/app-header"
 import { getUser } from "../services/get-user"
@@ -8,6 +8,7 @@ const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
     { value: "light", label: "Light" },
     { value: "dark", label: "Dark" },
     { value: "funky", label: "Funky" },
+    { value: "atelier", label: "Atelier" },
     { value: "system", label: "System" },
 ]
 
@@ -18,6 +19,21 @@ export function SettingsPage() {
     useEffect(() => {
         getUser().catch(() => navigate("/login", { replace: true }))
     }, [navigate])
+
+    function handleThemeKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+        if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return
+        event.preventDefault()
+        const current = THEME_OPTIONS.findIndex((option) => option.value === preference)
+        let next: number
+        if (event.key === "Home") next = 0
+        else if (event.key === "End") next = THEME_OPTIONS.length - 1
+        else {
+            const direction = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1
+            next = (current + direction + THEME_OPTIONS.length) % THEME_OPTIONS.length
+        }
+        setTheme(THEME_OPTIONS[next].value)
+        document.querySelectorAll<HTMLButtonElement>('[role="radiogroup"] [role="radio"]')[next]?.focus()
+    }
 
     return (
         <div className="flex min-h-svh flex-col bg-ui-950 bg-grid">
@@ -85,10 +101,10 @@ export function SettingsPage() {
                             </div>
                             <div>
                                 <span className="text-sm font-medium text-ui-50">Appearance</span>
-                                <p className="text-xs text-ui-500">Light, dark, funky, or follow your device</p>
+                                <p className="text-xs text-ui-500">Choose a look, or follow your device</p>
                             </div>
                         </div>
-                        <div role="radiogroup" aria-label="Theme" className="flex gap-1">
+                        <div role="radiogroup" aria-label="Theme" className="flex w-full flex-wrap gap-1 sm:w-auto sm:justify-end">
                             {THEME_OPTIONS.map((option) => {
                                 const active = preference === option.value
                                 return (
@@ -97,6 +113,8 @@ export function SettingsPage() {
                                         type="button"
                                         role="radio"
                                         aria-checked={active}
+                                        tabIndex={active ? 0 : -1}
+                                        onKeyDown={handleThemeKeyDown}
                                         onClick={() => setTheme(option.value)}
                                         className={`cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition ${
                                             active
