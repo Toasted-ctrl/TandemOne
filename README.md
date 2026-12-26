@@ -1,6 +1,6 @@
 # Tandem One
 
-A web-based AI chat frontend for [SynapseAPI](https://github.com/Toasted-ctrl/ai_api). Chat with models from multiple providers or with your own agents, give them tools (MCP servers, web search, your files, memories and skills), and manage it all from the browser.
+A web-based AI chat frontend for [SynapseAPI](https://github.com/Toasted-ctrl/SynapseAPI). Chat with models from multiple providers or with your own agents, give them tools (MCP servers, web search, your files, memories and skills), and manage it all from the browser.
 
 Mobile browsers are the primary target: every page is designed to work well on a phone first and scale up to larger screens.
 
