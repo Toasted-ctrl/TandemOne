@@ -218,6 +218,7 @@ export function ProviderEditForm({ provider, deleting, onSave, onCancel, onDelet
 
     // The Responses API is a ChatOpenAI option; other connections ignore it
     const isOpenAi = provider.langchain_con === 'ChatOpenAI'
+    const connection = LANGCHAIN_CONNECTIONS.find(c => c.value === provider.langchain_con)?.label ?? provider.langchain_con
     const trimmedUrl = baseUrl.trim()
     const urlInvalid = trimmedUrl.length > 0 && !isHttpUrl(trimmedUrl)
     const urlChanged = trimmedUrl !== provider.base_url
@@ -237,6 +238,16 @@ export function ProviderEditForm({ provider, deleting, onSave, onCancel, onDelet
 
     return (
         <form onSubmit={handleSubmit} className="space-y-4">
+            <dl className="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <dt className="text-sm font-medium text-ui-300">Connection type</dt>
+                    <dd className="mt-1.5 text-sm text-ui-400">{connection}</dd>
+                </div>
+                <div>
+                    <dt className="text-sm font-medium text-ui-300">API key</dt>
+                    <dd className="mt-1.5 text-sm text-ui-400">{provider.requires_api_key ? 'Required' : 'Not needed'}</dd>
+                </div>
+            </dl>
             <div>
                 <label htmlFor={`${idPrefix}-url`} className="block text-sm font-medium text-ui-300">
                     Base URL

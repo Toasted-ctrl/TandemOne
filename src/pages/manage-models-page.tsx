@@ -11,6 +11,7 @@ import { getAdminProviders, type AdminProvider } from '../services/get-admin-pro
 import { getUser, isAdmin } from '../services/get-user'
 import { updateAdminModel, type AdminModelUpdate } from '../services/update-admin-model'
 import { normalizeDecimalInput } from '../utils/decimal-input'
+import { useBrowserBooleanPreference } from '../utils/use-browser-preference'
 
 // Matches the API's max length for a model id and name
 const MODEL_FIELD_MAX_LENGTH = 255
@@ -315,6 +316,9 @@ export function ManageModelsPage() {
     const tabParam = searchParams.get('tab')
     const expertise: ManagedExpertise = EXPERTISES.find(x => x.value === tabParam)?.value ?? 'chat_completion'
     const providerParam = searchParams.get('provider')
+    // Migrate the original URL preference before returning to clean, shareable provider/tab URLs.
+    const urlEnabledFirst = searchParams.get('sort') === 'enabled' || searchParams.get('enabled') === 'true'
+    const [enabledFirst, setEnabledFirst] = useBrowserBooleanPreference('admin-models-enabled-first', urlEnabledFirst)
     // Null until loaded
     const [models, setModels] = useState<AdminModel[] | null>(null)
     const [loadError, setLoadError] = useState(false)
@@ -332,6 +336,14 @@ export function ManageModelsPage() {
     const [deletingId, setDeletingId] = useState<string | null>(null)
     // Errors from saving or deleting in the open edit panel, shown inside it
     const [editError, setEditError] = useState<string | null>(null)
+
+    useEffect(() => {
+        if (!searchParams.has('sort') && !searchParams.has('enabled')) return
+        const next = new URLSearchParams(searchParams)
+        next.delete('sort')
+        next.delete('enabled')
+        setSearchParams(next, { replace: true })
+    }, [searchParams, setSearchParams])
 
     useEffect(() => {
         getUser()
@@ -362,14 +374,19 @@ export function ManageModelsPage() {
     const provider = providers?.find(p => p.id === providerParam) ?? providers?.[0] ?? null
 
     function updateFilters(next: { provider?: string; tab?: ManagedExpertise }) {
-        setSearchParams({
-            ...(provider ? { provider: provider.id } : {}),
-            tab: expertise,
-            ...next,
-        }, { replace: true })
+        const params = new URLSearchParams(searchParams)
+        if (next.provider ?? provider?.id) params.set('provider', next.provider ?? provider!.id)
+        else params.delete('provider')
+        params.set('tab', next.tab ?? expertise)
+        setSearchParams(params, { replace: true })
         setSaveError(null)
         setRowError(null)
         setEditingId(null)
+    }
+
+    function toggleEnabledFirst(enabled: boolean) {
+        setEnabledFirst(enabled)
+        setRowError(null)
     }
 
     const selectedProviderId = provider?.id ?? ''
@@ -473,7 +490,9 @@ export function ManageModelsPage() {
 
     const current = EXPERTISES.find(x => x.value === expertise)!
     const currentModels = models && provider
-        ? models.filter(m => m.provider_id === provider.id && m.expertise === expertise).sort(compareModels)
+        ? models
+            .filter(m => m.provider_id === provider.id && m.expertise === expertise)
+            .sort((a, b) => enabledFirst ? Number(b.is_active) - Number(a.is_active) || compareModels(a, b) : compareModels(a, b))
         : null
 
     return (
@@ -613,9 +632,20 @@ export function ManageModelsPage() {
                     )}
 
                     <div className="mt-6 space-y-2">
-                        <h2 className="text-sm font-medium text-ui-400">
-                            {current.label} models{provider ? ` on ${provider.name}` : ''}
-                        </h2>
+                        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                            <h2 className="text-sm font-medium text-ui-400">
+                                {current.label} models{provider ? ` on ${provider.name}` : ''}
+                            </h2>
+                            <label className="flex cursor-pointer items-center gap-2 text-sm text-ui-400 transition hover:text-ui-200">
+                                <input
+                                    type="checkbox"
+                                    checked={enabledFirst}
+                                    onChange={event => toggleEnabledFirst(event.target.checked)}
+                                    className="h-4 w-4 cursor-pointer accent-brand-500"
+                                />
+                                Enabled first
+                            </label>
+                        </div>
                         {providerPriced && currentModels?.length ? (
                             <p className="text-xs text-ui-500">Prices are per million tokens.</p>
                         ) : null}
