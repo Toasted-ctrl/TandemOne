@@ -17,8 +17,8 @@
       // Apply the saved theme before first paint to avoid a light/dark flash (see src/theme.ts)
       (function () {
         var t = localStorage.getItem('theme')
-        var styled = { funky: '#12052a' }[t]
-        var dark = !!styled || t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        var styled = { funky: '#12052a', atelier: '#f1f1fb' }[t]
+        var dark = styled === '#12052a' || t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)
         if (dark) document.documentElement.classList.add('dark')
         if (styled) document.documentElement.classList.add(t)
         document.querySelector('meta[name="theme-color"]').setAttribute('content', styled || (dark ? '#0a0a0b' : '#f6f5f2'))
