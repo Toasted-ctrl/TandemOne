@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { AgentForm } from './agent-form'
-import { getPlaygroundAgent, type Agent, type AgentPayload } from '../services/get-playground-agent'
+import { useEffect, useState, type ReactNode } from 'react'
+import { LegacyAgentNotice } from './agent-edit-panel'
+import { getPlaygroundAgent, type Agent } from '../services/get-playground-agent'
 import type { Mcp } from '../services/get-mcps'
 import { modelName, type ProvidersOffering } from '../services/get-models'
-import { updatePlaygroundAgent } from '../services/update-playground-agent'
 
 type AgentDetailsDialogProps = {
     agentId: string
@@ -11,7 +10,8 @@ type AgentDetailsDialogProps = {
     mcps: Mcp[]
     offerings: ProvidersOffering | null
     onClose: () => void
-    onUpdated: (agent: Agent) => void
+    // Closes the preview and opens the agent's edit panel in the list
+    onEdit: () => void
 }
 
 function SectionHeading({ children }: { children: ReactNode }) {
@@ -22,49 +22,9 @@ function Pill({ children }: { children: ReactNode }) {
     return <span className="rounded bg-ui-800 px-2 py-0.5 text-xs text-ui-300">{children}</span>
 }
 
-export function AgentDetailsDialog({ agentId, mcps, offerings, onClose, onUpdated }: AgentDetailsDialogProps) {
+export function AgentDetailsDialog({ agentId, mcps, offerings, onClose, onEdit }: AgentDetailsDialogProps) {
     const [agent, setAgent] = useState<Agent | null>(null)
     const [error, setError] = useState<string | null>(null)
-
-    const [editing, setEditing] = useState(false)
-    const [dirty, setDirty] = useState(false)
-    const [saveError, setSaveError] = useState<string | null>(null)
-
-    const confirmDiscard = useCallback(
-        () => !dirty || window.confirm('Discard your unsaved changes to this agent?'),
-        [dirty]
-    )
-
-    const requestClose = useCallback(() => {
-        if (confirmDiscard()) onClose()
-    }, [confirmDiscard, onClose])
-
-    function startEditing() {
-        setSaveError(null)
-        setEditing(true)
-    }
-
-    function cancelEditing() {
-        if (!confirmDiscard()) return
-        setEditing(false)
-        setDirty(false)
-        setSaveError(null)
-    }
-
-    async function handleSave(payload: AgentPayload): Promise<boolean> {
-        setSaveError(null)
-        try {
-            const updated = await updatePlaygroundAgent(agentId, payload)
-            setAgent(updated)
-            setEditing(false)
-            setDirty(false)
-            onUpdated(updated)
-            return true
-        } catch (err) {
-            setSaveError(err instanceof Error ? err.message : 'Failed to update agent')
-            return false
-        }
-    }
 
     useEffect(() => {
         let cancelled = false
@@ -76,11 +36,11 @@ export function AgentDetailsDialog({ agentId, mcps, offerings, onClose, onUpdate
 
     useEffect(() => {
         function handleKey(e: KeyboardEvent) {
-            if (e.key === 'Escape') requestClose()
+            if (e.key === 'Escape') onClose()
         }
         document.addEventListener('keydown', handleKey)
         return () => document.removeEventListener('keydown', handleKey)
-    }, [requestClose])
+    }, [onClose])
 
     useEffect(() => {
         const previousOverflow = document.body.style.overflow
@@ -109,7 +69,7 @@ export function AgentDetailsDialog({ agentId, mcps, offerings, onClose, onUpdate
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-black/60" onClick={requestClose} />
+            <div className="absolute inset-0 bg-black/60" onClick={onClose} />
 
             <div
                 role="dialog"
@@ -125,9 +85,9 @@ export function AgentDetailsDialog({ agentId, mcps, offerings, onClose, onUpdate
                         <p className="truncate text-xs text-ui-600">{agentId}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
-                        {agent && !editing && (
+                        {agent && (
                             <button
-                                onClick={startEditing}
+                                onClick={onEdit}
                                 className="flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-ui-400 transition hover:bg-ui-800 hover:text-ui-200"
                             >
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -138,7 +98,7 @@ export function AgentDetailsDialog({ agentId, mcps, offerings, onClose, onUpdate
                             </button>
                         )}
                         <button
-                            onClick={requestClose}
+                            onClick={onClose}
                             aria-label="Close"
                             className="flex shrink-0 cursor-pointer items-center justify-center rounded-lg p-1.5 text-ui-400 transition hover:bg-ui-800 hover:text-ui-200"
                         >
@@ -150,36 +110,11 @@ export function AgentDetailsDialog({ agentId, mcps, offerings, onClose, onUpdate
                 </div>
 
                 <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
-                    {agent && !agent.is_encrypted && (
-                        <div className="flex items-start gap-2.5 rounded-lg border border-amber-800 bg-amber-950 px-4 py-3 text-sm text-amber-300">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0">
-                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-                                <path d="M12 9v4" />
-                                <path d="M12 17h.01" />
-                            </svg>
-                            <p>
-                                This agent was stored using a legacy format and isn't encrypted yet.
-                                Edit and save it again to encrypt it.
-                            </p>
-                        </div>
-                    )}
+                    {agent && !agent.is_encrypted && <LegacyAgentNotice />}
                     {error ? (
                         <p className="text-sm text-red-400">{error}</p>
                     ) : !agent ? (
                         <p className="text-sm text-ui-500">Loading agent…</p>
-                    ) : editing ? (
-                        <div>
-                            <AgentForm
-                                offerings={offerings}
-                                mcps={mcps}
-                                initialAgent={agent}
-                                onSave={handleSave}
-                                onCancel={cancelEditing}
-                                onDirtyChange={setDirty}
-                                allowUnchangedSave={!agent.is_encrypted}
-                            />
-                            {saveError && <p className="mt-3 text-xs text-red-400">{saveError}</p>}
-                        </div>
                     ) : (
                         <>
                             {agent.description && (

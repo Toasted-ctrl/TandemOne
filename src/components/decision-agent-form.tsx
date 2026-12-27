@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { ChatModelSelector } from './chat-model-selector'
+import { DeleteButton } from './delete-button'
 import type { DecisionAgentPayload, DecisionQuestion, DecisionState } from '../services/get-decision-agent'
 import type { ProvidersOffering } from '../services/get-models'
 
@@ -10,6 +11,9 @@ type DecisionAgentFormProps = {
     initialAgent?: DecisionAgentPayload
     onCancel?: () => void
     onDirtyChange?: (dirty: boolean) => void
+    // When set, the edit form shows a delete button
+    onDelete?: () => void
+    deleting?: boolean
 }
 
 type QuestionType = DecisionQuestion['type']
@@ -297,7 +301,7 @@ function QuestionEditor({ question, index, duplicateName, onChange, onRemove }: 
     )
 }
 
-export function DecisionAgentForm({ offerings, onSave, initialAgent, onCancel, onDirtyChange }: DecisionAgentFormProps) {
+export function DecisionAgentForm({ offerings, onSave, initialAgent, onCancel, onDirtyChange, onDelete, deleting = false }: DecisionAgentFormProps) {
     // The create and edit forms can be in the DOM together, so ids must be unique
     const idPrefix = useId()
     const [name, setName] = useState(initialAgent?.name ?? '')
@@ -505,7 +509,7 @@ export function DecisionAgentForm({ offerings, onSave, initialAgent, onCancel, o
             <div className="flex flex-wrap items-center gap-3">
                 <button
                     onClick={handleSave}
-                    disabled={!canSave || saving}
+                    disabled={!canSave || saving || deleting}
                     className="flex cursor-pointer items-center gap-2 rounded-xl border border-ui-800 bg-ui-900 px-4 py-2.5 text-sm font-medium text-ui-300 transition hover:border-ui-700 hover:bg-ui-800/60 hover:text-ui-50 disabled:pointer-events-none disabled:opacity-50"
                 >
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -518,13 +522,18 @@ export function DecisionAgentForm({ offerings, onSave, initialAgent, onCancel, o
                 {onCancel && (
                     <button
                         onClick={onCancel}
-                        disabled={saving}
+                        disabled={saving || deleting}
                         className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-ui-400 transition hover:bg-ui-800 hover:text-ui-200 disabled:pointer-events-none disabled:opacity-50"
                     >
                         Cancel
                     </button>
                 )}
                 {problem && <p className="text-xs text-ui-500">{problem}</p>}
+                {onDelete && (
+                    <DeleteButton onClick={onDelete} disabled={saving || deleting} className="ml-auto">
+                        {deleting ? 'Deleting…' : 'Delete'}
+                    </DeleteButton>
+                )}
             </div>
         </div>
     )

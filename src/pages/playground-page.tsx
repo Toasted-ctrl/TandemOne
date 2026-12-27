@@ -1,20 +1,21 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AgentDetailsDialog } from '../components/agent-details-dialog'
+import { AgentEditPanel, DecisionAgentEditPanel } from '../components/agent-edit-panel'
 import { AgentForm } from '../components/agent-form'
 import { AppHeader } from '../components/app-header'
 import { DecisionAgentDetailsDialog } from '../components/decision-agent-details-dialog'
 import { DecisionAgentForm } from '../components/decision-agent-form'
+import { EditToggleButton } from '../components/edit-toggle-button'
 import { ShareAgentDialog } from '../components/share-agent-dialog'
+import { ShareIcon } from '../components/share-icon'
 import { createDecisionAgent } from '../services/create-decision-agent'
 import { createPlaygroundAgent } from '../services/create-playground-agent'
-import { deleteDecisionAgent } from '../services/delete-decision-agent'
-import { deletePlaygroundAgent } from '../services/delete-playground-agent'
 import { getAgents, type AgentSummary } from '../services/get-agents'
-import type { DecisionAgent, DecisionAgentPayload } from '../services/get-decision-agent'
+import type { DecisionAgentPayload } from '../services/get-decision-agent'
 import { getMcps, type Mcp } from '../services/get-mcps'
 import { getProviderModels, type ProvidersOffering } from '../services/get-models'
-import type { Agent, AgentPayload } from '../services/get-playground-agent'
+import type { AgentPayload } from '../services/get-playground-agent'
 import { getUser } from '../services/get-user'
 
 type Tab = 'agents' | 'decision'
@@ -53,13 +54,14 @@ type AgentListProps = {
     emptyLabel: string
     agents: AgentSummary[]
     loading: boolean
-    deletingIds: Set<string>
-    onSelect: (agentId: string) => void
+    editingId: string | null
+    onPreview: (agentId: string) => void
     onShare: (agent: AgentSummary) => void
-    onDelete: (agentId: string) => void
+    onToggleEditing: (agentId: string) => void
+    renderEditPanel: (agentId: string) => ReactNode
 }
 
-function AgentList({ heading, emptyLabel, agents, loading, deletingIds, onSelect, onShare, onDelete }: AgentListProps) {
+function AgentList({ heading, emptyLabel, agents, loading, editingId, onPreview, onShare, onToggleEditing, renderEditPanel }: AgentListProps) {
     return (
         <div className="mt-6 space-y-2">
             <h2 className="text-sm font-medium text-ui-400">{heading}</h2>
@@ -68,48 +70,42 @@ function AgentList({ heading, emptyLabel, agents, loading, deletingIds, onSelect
             ) : agents.length === 0 ? (
                 <p className="text-xs text-ui-500">{emptyLabel}</p>
             ) : (
-                agents.map(agent => (
-                    <div
-                        key={agent.id}
-                        className="flex items-center gap-3 rounded-lg border border-ui-800 bg-ui-900 px-4 py-3"
-                    >
-                        <button
-                            onClick={() => onSelect(agent.id)}
-                            className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left"
-                        >
-                            <AgentIcon />
-                            <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm text-ui-50 group-hover:text-brand-300">{agent.name}</p>
-                                <p className="truncate text-xs text-ui-600" title={agent.id}>{agent.id.length > 18 ? `${agent.id.slice(0, 18)}...` : agent.id}</p>
+                agents.map(agent => {
+                    const editing = editingId === agent.id
+                    return (
+                        <div key={agent.id} className="rounded-lg border border-ui-800 bg-ui-900">
+                            <div className="flex items-center gap-3 px-4 py-3">
+                                <button
+                                    onClick={() => onPreview(agent.id)}
+                                    className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left"
+                                >
+                                    <AgentIcon />
+                                    <div className="min-w-0 flex-1">
+                                        <p className="truncate text-sm text-ui-50 group-hover:text-brand-300">{agent.name}</p>
+                                        <p className="truncate text-xs text-ui-600" title={agent.id}>{agent.id.length > 18 ? `${agent.id.slice(0, 18)}...` : agent.id}</p>
+                                    </div>
+                                </button>
+                                <button
+                                    onClick={() => onShare(agent)}
+                                    aria-label={`Share ${agent.name}`}
+                                    className="shrink-0 cursor-pointer rounded-md p-1.5 text-ui-500 transition hover:bg-ui-800 hover:text-brand-300"
+                                >
+                                    <ShareIcon />
+                                </button>
+                                <EditToggleButton
+                                    expanded={editing}
+                                    label={`Edit ${agent.name}`}
+                                    onClick={() => onToggleEditing(agent.id)}
+                                />
                             </div>
-                        </button>
-                        <button
-                            onClick={() => onShare(agent)}
-                            aria-label={`Share ${agent.name}`}
-                            className="shrink-0 cursor-pointer rounded-md p-1.5 text-ui-500 transition hover:bg-ui-800 hover:text-brand-300"
-                        >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                                <circle cx="9" cy="7" r="4" />
-                                <path d="M19 8v6M22 11h-6" />
-                            </svg>
-                        </button>
-                        <button
-                            onClick={() => onDelete(agent.id)}
-                            disabled={deletingIds.has(agent.id)}
-                            aria-label={`Delete ${agent.name}`}
-                            className="shrink-0 cursor-pointer rounded-md p-1.5 text-ui-500 transition hover:bg-ui-800 hover:text-red-400 disabled:pointer-events-none disabled:opacity-50"
-                        >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <polyline points="3 6 5 6 21 6" />
-                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                                <path d="M10 11v6" />
-                                <path d="M14 11v6" />
-                                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-                            </svg>
-                        </button>
-                    </div>
-                ))
+                            {editing && (
+                                <div className="border-t border-ui-800/60 px-4 pb-4 pt-3">
+                                    {renderEditPanel(agent.id)}
+                                </div>
+                            )}
+                        </div>
+                    )
+                })
             )}
         </div>
     )
@@ -122,9 +118,6 @@ export function PlaygroundPage() {
     const tabParam = searchParams.get('tab')
     const tab: Tab = tabParam !== null && Object.hasOwn(TABS, tabParam) ? tabParam as Tab : 'agents'
 
-    function setTab(next: Tab) {
-        setSearchParams({ tab: next }, { replace: true })
-    }
     const [addPanelOpen, setAddPanelOpen] = useState(() => window.matchMedia(WIDE_SCREEN_QUERY).matches)
 
     const [offerings, setOfferings] = useState<ProvidersOffering | null>(null)
@@ -132,13 +125,13 @@ export function PlaygroundPage() {
 
     const [agents, setAgents] = useState<AgentSummary[]>([])
     const [agentsLoading, setAgentsLoading] = useState(true)
-    const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set())
     const [saveError, setSaveError] = useState<string | null>(null)
-    const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null)
-    const closeAgentDetails = useCallback(() => setSelectedAgentId(null), [])
-    const handleAgentUpdated = useCallback((updated: Agent) => {
-        setAgents(prev => prev.map(a => (a.id === updated.id ? { ...a, name: updated.name } : a)))
-    }, [])
+    const [previewAgentId, setPreviewAgentId] = useState<string | null>(null)
+    const closeAgentPreview = useCallback(() => setPreviewAgentId(null), [])
+
+    // The agent whose edit panel is open, in either tab; one at a time
+    const [editingId, setEditingId] = useState<string | null>(null)
+    const [editDirty, setEditDirty] = useState(false)
 
     const [sharingAgent, setSharingAgent] = useState<AgentSummary | null>(null)
     const closeShareDialog = useCallback(() => setSharingAgent(null), [])
@@ -146,11 +139,52 @@ export function PlaygroundPage() {
     const [decisionAgents, setDecisionAgents] = useState<AgentSummary[]>([])
     const [decisionAgentsLoading, setDecisionAgentsLoading] = useState(true)
     const [decisionSaveError, setDecisionSaveError] = useState<string | null>(null)
-    const [selectedDecisionAgentId, setSelectedDecisionAgentId] = useState<string | null>(null)
-    const closeDecisionAgentDetails = useCallback(() => setSelectedDecisionAgentId(null), [])
-    const handleDecisionAgentUpdated = useCallback((updated: DecisionAgent) => {
-        setDecisionAgents(prev => prev.map(a => (a.id === updated.id ? { ...a, name: updated.name } : a)))
-    }, [])
+    const [previewDecisionAgentId, setPreviewDecisionAgentId] = useState<string | null>(null)
+    const closeDecisionAgentPreview = useCallback(() => setPreviewDecisionAgentId(null), [])
+
+    // Closes the open edit panel, if any; false when the user keeps their unsaved changes
+    function closeEditing(): boolean {
+        if (editDirty && !window.confirm('Discard your unsaved changes to this agent?')) return false
+        setEditingId(null)
+        setEditDirty(false)
+        return true
+    }
+
+    function setTab(next: Tab) {
+        if (next === tab) return
+        // The lists are swapped out, so an open edit panel would lose its changes
+        if (!closeEditing()) return
+        setSearchParams({ tab: next }, { replace: true })
+    }
+
+    function toggleEditing(agentId: string) {
+        const wasOpen = editingId === agentId
+        if (!closeEditing()) return
+        if (!wasOpen) setEditingId(agentId)
+    }
+
+    // From the preview's Edit button
+    function openEditing(agentId: string) {
+        setPreviewAgentId(null)
+        setPreviewDecisionAgentId(null)
+        if (editingId !== agentId) toggleEditing(agentId)
+    }
+
+    function handleAgentSaved(updated: { id: string; name: string }) {
+        const rename = (prev: AgentSummary[]) => prev.map(a => (a.id === updated.id ? { ...a, name: updated.name } : a))
+        setAgents(rename)
+        setDecisionAgents(rename)
+        setEditingId(null)
+        setEditDirty(false)
+    }
+
+    function handleAgentDeleted(agentId: string) {
+        const remove = (prev: AgentSummary[]) => prev.filter(a => a.id !== agentId)
+        setAgents(remove)
+        setDecisionAgents(remove)
+        setEditingId(null)
+        setEditDirty(false)
+    }
 
     useEffect(() => {
         getUser().catch(() => navigate('/login', { replace: true }))
@@ -193,29 +227,6 @@ export function PlaygroundPage() {
         } catch (err) {
             setDecisionSaveError(err instanceof Error ? err.message : 'Save failed')
             return false
-        }
-    }
-
-    async function handleDelete(agentId: string, agentType: Tab) {
-        const agentName = (agentType === 'decision' ? decisionAgents : agents).find(a => a.id === agentId)?.name ?? 'this agent'
-        if (!window.confirm(`Delete "${agentName}"? This can't be undone.`)) return
-        setDeletingIds(prev => new Set(prev).add(agentId))
-        try {
-            if (agentType === 'decision') {
-                await deleteDecisionAgent(agentId)
-                setDecisionAgents(prev => prev.filter(a => a.id !== agentId))
-            } else {
-                await deletePlaygroundAgent(agentId)
-                setAgents(prev => prev.filter(a => a.id !== agentId))
-            }
-        } catch {
-            // leave the item in place so the user can retry
-        } finally {
-            setDeletingIds(prev => {
-                const next = new Set(prev)
-                next.delete(agentId)
-                return next
-            })
         }
     }
 
@@ -289,10 +300,21 @@ export function PlaygroundPage() {
                             emptyLabel={TABS.agents.emptyLabel}
                             agents={agents}
                             loading={agentsLoading}
-                            deletingIds={deletingIds}
-                            onSelect={setSelectedAgentId}
+                            editingId={editingId}
+                            onPreview={setPreviewAgentId}
                             onShare={setSharingAgent}
-                            onDelete={agentId => handleDelete(agentId, 'agents')}
+                            onToggleEditing={toggleEditing}
+                            renderEditPanel={agentId => (
+                                <AgentEditPanel
+                                    agentId={agentId}
+                                    mcps={mcps}
+                                    offerings={offerings}
+                                    onSaved={handleAgentSaved}
+                                    onCancel={closeEditing}
+                                    onDeleted={handleAgentDeleted}
+                                    onDirtyChange={setEditDirty}
+                                />
+                            )}
                         />
                     ) : (
                         <AgentList
@@ -300,33 +322,43 @@ export function PlaygroundPage() {
                             emptyLabel={TABS.decision.emptyLabel}
                             agents={decisionAgents}
                             loading={decisionAgentsLoading}
-                            deletingIds={deletingIds}
-                            onSelect={setSelectedDecisionAgentId}
+                            editingId={editingId}
+                            onPreview={setPreviewDecisionAgentId}
                             onShare={setSharingAgent}
-                            onDelete={agentId => handleDelete(agentId, 'decision')}
+                            onToggleEditing={toggleEditing}
+                            renderEditPanel={agentId => (
+                                <DecisionAgentEditPanel
+                                    agentId={agentId}
+                                    offerings={offerings}
+                                    onSaved={handleAgentSaved}
+                                    onCancel={closeEditing}
+                                    onDeleted={handleAgentDeleted}
+                                    onDirtyChange={setEditDirty}
+                                />
+                            )}
                         />
                     )}
                 </div>
             </div>
 
-            {selectedAgentId && (
+            {previewAgentId && (
                 <AgentDetailsDialog
-                    key={selectedAgentId}
-                    agentId={selectedAgentId}
+                    key={previewAgentId}
+                    agentId={previewAgentId}
                     mcps={mcps}
                     offerings={offerings}
-                    onClose={closeAgentDetails}
-                    onUpdated={handleAgentUpdated}
+                    onClose={closeAgentPreview}
+                    onEdit={() => openEditing(previewAgentId)}
                 />
             )}
 
-            {selectedDecisionAgentId && (
+            {previewDecisionAgentId && (
                 <DecisionAgentDetailsDialog
-                    key={selectedDecisionAgentId}
-                    agentId={selectedDecisionAgentId}
+                    key={previewDecisionAgentId}
+                    agentId={previewDecisionAgentId}
                     offerings={offerings}
-                    onClose={closeDecisionAgentDetails}
-                    onUpdated={handleDecisionAgentUpdated}
+                    onClose={closeDecisionAgentPreview}
+                    onEdit={() => openEditing(previewDecisionAgentId)}
                 />
             )}
 

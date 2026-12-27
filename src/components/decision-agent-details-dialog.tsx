@@ -1,14 +1,13 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { DecisionAgentForm } from './decision-agent-form'
-import { getDecisionAgent, type DecisionAgent, type DecisionAgentPayload, type DecisionQuestion } from '../services/get-decision-agent'
+import { useEffect, useState, type ReactNode } from 'react'
+import { getDecisionAgent, type DecisionAgent, type DecisionQuestion } from '../services/get-decision-agent'
 import { modelName, type ProvidersOffering } from '../services/get-models'
-import { updateDecisionAgent } from '../services/update-decision-agent'
 
 type DecisionAgentDetailsDialogProps = {
     agentId: string
     offerings: ProvidersOffering | null
     onClose: () => void
-    onUpdated: (agent: DecisionAgent) => void
+    // Closes the preview and opens the agent's edit panel in the list
+    onEdit: () => void
 }
 
 const QUESTION_TYPE_LABELS: Record<DecisionQuestion['type'], string> = {
@@ -47,49 +46,9 @@ export function QuestionDetails({ question }: { question: DecisionQuestion }) {
     )
 }
 
-export function DecisionAgentDetailsDialog({ agentId, offerings, onClose, onUpdated }: DecisionAgentDetailsDialogProps) {
+export function DecisionAgentDetailsDialog({ agentId, offerings, onClose, onEdit }: DecisionAgentDetailsDialogProps) {
     const [agent, setAgent] = useState<DecisionAgent | null>(null)
     const [error, setError] = useState<string | null>(null)
-
-    const [editing, setEditing] = useState(false)
-    const [dirty, setDirty] = useState(false)
-    const [saveError, setSaveError] = useState<string | null>(null)
-
-    const confirmDiscard = useCallback(
-        () => !dirty || window.confirm('Discard your unsaved changes to this agent?'),
-        [dirty]
-    )
-
-    const requestClose = useCallback(() => {
-        if (confirmDiscard()) onClose()
-    }, [confirmDiscard, onClose])
-
-    function startEditing() {
-        setSaveError(null)
-        setEditing(true)
-    }
-
-    function cancelEditing() {
-        if (!confirmDiscard()) return
-        setEditing(false)
-        setDirty(false)
-        setSaveError(null)
-    }
-
-    async function handleSave(payload: DecisionAgentPayload): Promise<boolean> {
-        setSaveError(null)
-        try {
-            const updated = await updateDecisionAgent(agentId, payload)
-            setAgent(updated)
-            setEditing(false)
-            setDirty(false)
-            onUpdated(updated)
-            return true
-        } catch (err) {
-            setSaveError(err instanceof Error ? err.message : 'Failed to update decision agent')
-            return false
-        }
-    }
 
     useEffect(() => {
         let cancelled = false
@@ -101,11 +60,11 @@ export function DecisionAgentDetailsDialog({ agentId, offerings, onClose, onUpda
 
     useEffect(() => {
         function handleKey(e: KeyboardEvent) {
-            if (e.key === 'Escape') requestClose()
+            if (e.key === 'Escape') onClose()
         }
         document.addEventListener('keydown', handleKey)
         return () => document.removeEventListener('keydown', handleKey)
-    }, [requestClose])
+    }, [onClose])
 
     useEffect(() => {
         const previousOverflow = document.body.style.overflow
@@ -115,7 +74,7 @@ export function DecisionAgentDetailsDialog({ agentId, offerings, onClose, onUpda
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-black/60" onClick={requestClose} />
+            <div className="absolute inset-0 bg-black/60" onClick={onClose} />
 
             <div
                 role="dialog"
@@ -131,9 +90,9 @@ export function DecisionAgentDetailsDialog({ agentId, offerings, onClose, onUpda
                         <p className="truncate text-xs text-ui-600">{agentId}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
-                        {agent && !editing && (
+                        {agent && (
                             <button
-                                onClick={startEditing}
+                                onClick={onEdit}
                                 className="flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-ui-400 transition hover:bg-ui-800 hover:text-ui-200"
                             >
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -144,7 +103,7 @@ export function DecisionAgentDetailsDialog({ agentId, offerings, onClose, onUpda
                             </button>
                         )}
                         <button
-                            onClick={requestClose}
+                            onClick={onClose}
                             aria-label="Close"
                             className="flex shrink-0 cursor-pointer items-center justify-center rounded-lg p-1.5 text-ui-400 transition hover:bg-ui-800 hover:text-ui-200"
                         >
@@ -160,17 +119,6 @@ export function DecisionAgentDetailsDialog({ agentId, offerings, onClose, onUpda
                         <p className="text-sm text-red-400">{error}</p>
                     ) : !agent ? (
                         <p className="text-sm text-ui-500">Loading agent…</p>
-                    ) : editing ? (
-                        <div>
-                            <DecisionAgentForm
-                                offerings={offerings}
-                                initialAgent={agent}
-                                onSave={handleSave}
-                                onCancel={cancelEditing}
-                                onDirtyChange={setDirty}
-                            />
-                            {saveError && <p className="mt-3 text-xs text-red-400">{saveError}</p>}
-                        </div>
                     ) : (
                         <>
                             {agent.description && (

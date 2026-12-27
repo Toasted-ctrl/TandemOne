@@ -19,10 +19,19 @@ type UploadEntry = {
     error?: string
 }
 
-const TABS: Record<Tab, { label: string; singular: string; scope: string; addLabel: string }> = {
-    files: { label: 'Files', singular: 'File', scope: 'user_vs_files', addLabel: 'Upload a file' },
-    memories: { label: 'Memories', singular: 'Memory', scope: 'user_vs_memories', addLabel: 'Add a memory' },
-    skills: { label: 'Skills', singular: 'Skill', scope: 'user_vs_skills', addLabel: 'Create a skill' },
+const TABS: Record<Tab, { label: string; singular: string; scope: string; addLabel: string; deleteConsequence: string }> = {
+    files: {
+        label: 'Files', singular: 'File', scope: 'user_vs_files', addLabel: 'Upload a file',
+        deleteConsequence: 'Chats and agents will no longer be able to search it.',
+    },
+    memories: {
+        label: 'Memories', singular: 'Memory', scope: 'user_vs_memories', addLabel: 'Add a memory',
+        deleteConsequence: 'Chats and agents will no longer be able to recall it.',
+    },
+    skills: {
+        label: 'Skills', singular: 'Skill', scope: 'user_vs_skills', addLabel: 'Create a skill',
+        deleteConsequence: 'Chats and agents will no longer be able to use it, and its instructions will be lost.',
+    },
 }
 
 // Matches Tailwind's `sm` breakpoint; the add panel starts expanded on wider screens only
@@ -83,7 +92,10 @@ export function MyDocumentsPage() {
             .finally(() => setDocumentsLoading(false))
     }, [tab])
 
-    async function handleDelete(documentId: string) {
+    async function handleDelete(doc: UserDocument) {
+        const { singular, deleteConsequence } = TABS[tab]
+        if (!window.confirm(`Delete the ${singular.toLowerCase()} "${doc.name}"? ${deleteConsequence} This can't be undone.`)) return
+        const documentId = doc.id
         setDeletingIds(prev => new Set(prev).add(documentId))
         try {
             await deleteUserDocument(documentId, TABS[tab].scope)
@@ -318,8 +330,9 @@ export function MyDocumentsPage() {
                                         </>
                                     )}
                                     <button
-                                        onClick={() => handleDelete(doc.id)}
+                                        onClick={() => handleDelete(doc)}
                                         disabled={deletingIds.has(doc.id)}
+                                        aria-label={`Delete ${doc.name}`}
                                         className="shrink-0 cursor-pointer rounded-md p-1.5 text-ui-500 transition hover:bg-ui-800 hover:text-red-400 disabled:pointer-events-none disabled:opacity-50"
                                     >
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
