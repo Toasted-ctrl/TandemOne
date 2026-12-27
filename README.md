@@ -37,9 +37,11 @@ Mobile browsers are the primary target: every page is designed to work well on a
     <td><img src="images/PLAYGROUND_CREATE.png" alt="Agent playground" width="250"></td>
   </tr>
   <tr>
+    <th>Switching providers mid-chat</th>
     <th>Usage statistics</th>
   </tr>
   <tr>
+    <td><img src="images/CHAT_MODEL_PERSISTENCE.png" alt="A chat that switches between models of three providers, each reply labelled with its model and provider, and the last model still recalling the first message" width="250"></td>
     <td><img src="images/SETTINGS_USAGE.png" alt="Usage statistics showing this month's spend with no spend limit, and tokens used broken down into input, cache read and output" width="250"></td>
   </tr>
 </table>
