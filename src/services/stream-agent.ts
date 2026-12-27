@@ -7,7 +7,8 @@ export type ModelParameters = {
 
 // An agent brings its own model and tools, so those are only sent when chatting with a model directly
 export type StreamRequest = {
-    threadId?: string | null
+    // The last finished response of the conversation; left out to start a new one
+    previousResponseId?: string | null
     prompt: string
 } & (
     | { agentId: string }
@@ -24,60 +25,59 @@ export type StreamRequest = {
     }
 )
 
+// The API runs these itself, unlike tools of type "function"
+function buildTools(request: Extract<StreamRequest, { agentId?: undefined }>) {
+    return [
+        ...(request.mcpTools ?? []).map((id) => ({ type: "synapse:mcp", id })),
+        ...(request.webSearch ? [{ type: "synapse:web_search" }] : []),
+        ...(request.userVsFiles ? [{ type: "synapse:file_search" }] : []),
+        ...(request.userVsMemories ? [{ type: "synapse:memory_search" }] : []),
+        ...(request.userVsSkills ? [{ type: "synapse:skill_search" }] : []),
+    ]
+}
+
 function buildRequestBody(request: StreamRequest) {
-    if (request.agentId !== undefined) {
-        return {
-            agent_id: request.agentId,
-            thread_id: request.threadId ?? null,
-            prompt: request.prompt,
-        }
+    const common = {
+        input: request.prompt,
+        previous_response_id: request.previousResponseId ?? null,
+        stream: true,
     }
+    if (request.agentId !== undefined) return { ...common, model: `agent/${request.agentId}` }
 
     return {
-        thread_id: request.threadId ?? null,
-        prompt: request.prompt,
-        model: {
-            provider: request.provider,
-            name: request.model,
-            parameters: {
-                temperature: request.parameters?.temperature ?? null,
-                top_p: request.parameters?.top_p ?? null,
-                top_k: request.parameters?.top_k ?? null,
-            },
-        },
-        tools: {
-            mcp_ids: request.mcpTools ?? [],
-            web_search: request.webSearch ?? false,
-            user_vs_files: request.userVsFiles ?? false,
-            user_vs_memories: request.userVsMemories ?? false,
-            user_vs_skills: request.userVsSkills ?? false,
-        },
+        ...common,
+        model: `${request.provider}/${request.model}`,
+        temperature: request.parameters?.temperature ?? null,
+        top_p: request.parameters?.top_p ?? null,
+        top_k: request.parameters?.top_k ?? null,
+        tools: buildTools(request),
     }
 }
 
 export type StreamCallbacks = {
     onChunk: (text: string) => void
-    onThreadId?: (threadId: string) => void
-    // A new tool call; its args may arrive incomplete and continue via onToolCallArgs
+    // Only called once the response has finished, as a failed one can't be continued
+    onResponseId?: (responseId: string) => void
     onToolCall?: (id: string, name: string, args: string) => void
-    onToolCallArgs?: (id: string, args: string) => void
-    onToolResult?: (id: string | undefined, name: string, content: string, isError: boolean) => void
+    onToolResult?: (id: string, name: string, content: string, isError: boolean) => void
 }
 
-// Prefer an explicit flag from the backend; otherwise guess from the output text
-function isToolError(data: Record<string, unknown>, content: string) {
-    if (typeof data.is_error === "boolean") return data.is_error
-    if (typeof data.status === "string") return data.status.toLowerCase() === "error"
-
-    const text = content.trim()
-    if (/^(error|exception|traceback|failed|failure)\b/i.test(text)) return true
-    try {
-        const json = JSON.parse(text)
-        return !!json && typeof json === "object" && !Array.isArray(json) && "error" in json && !!json.error
-    } catch {
-        return false
-    }
+// A tool the API ran, sent when the call starts and again once it has a result
+type ToolCallItem = {
+    type: "synapse:tool_call"
+    id: string
+    name: string
+    arguments: string
+    output: string | null
+    is_error: boolean
 }
+
+// The events of the Open Responses standard that the chat uses; all others are ignored
+type StreamEvent =
+    | { type: "response.output_text.delta"; delta: string }
+    | { type: "response.output_item.added" | "response.output_item.done"; item: ToolCallItem | { type: "message" | "reasoning" } }
+    | { type: "response.completed" | "response.incomplete"; response: { id: string } }
+    | { type: "error"; error: { message?: string } }
 
 // Thrown for failures the backend reports, so the chat can show them instead of an empty reply
 export class StreamError extends Error {
@@ -99,7 +99,7 @@ const STATUS_MESSAGES: Record<number, string> = {
 async function errorFromResponse(response: Response) {
     let detail: unknown
     try {
-        detail = (await response.json())?.detail
+        detail = (await response.json())?.error?.message
     } catch {
         // Not JSON, e.g. an HTML error page from a proxy
     }
@@ -117,7 +117,7 @@ export async function streamAgent(
     const applicationKey = import.meta.env.VITE_API_KEY
 
     const response = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL}/api/v1/inference/conversation/stream`,
+        `${import.meta.env.VITE_API_BASE_URL}/api/v1/responses`,
         {
             method: "POST",
             headers: {
@@ -138,10 +138,6 @@ export async function streamAgent(
     const decoder = new TextDecoder()
     let buffer = ""
 
-    // Tool calls stream in chunks: only the first carries the id, the rest share its index
-    const callIdsByIndex = new Map<number, string>()
-    const seenCallIds = new Set<string>()
-
     while (true) {
         const { done, value } = await reader.read()
         if (done) break
@@ -153,50 +149,38 @@ export async function streamAgent(
 
         for (const line of lines) {
             if (!line.startsWith("data: ")) continue
-            const payload = line.slice(6)
-            if (payload === "[DONE]") return
-
-            let parsed
+            let event: StreamEvent
             try {
-                parsed = JSON.parse(payload)
+                event = JSON.parse(line.slice(6))
             } catch {
                 continue // skip unparseable lines
             }
 
-            // Headers are already sent once streaming starts, so the backend reports failures as a final event
-            if (parsed?.type === "error") {
-                const detail = parsed.data?.detail
-                throw new StreamError(typeof detail === "string" && detail ? detail : "The response failed unexpectedly")
-            }
-
-            if (parsed.type === "message" && parsed.data) {
-                if (parsed.data.content) callbacks.onChunk(parsed.data.content)
-                const tid = parsed.data.metadata?.thread_id
-                if (tid) callbacks.onThreadId?.(tid)
-            } else if (parsed.type === "tool_call" && parsed.data) {
-                const { id, name, index = 0 } = parsed.data
-                const args = typeof parsed.data.args === "string"
-                    ? parsed.data.args
-                    : JSON.stringify(parsed.data.args ?? "")
-                if (id && !seenCallIds.has(id)) {
-                    seenCallIds.add(id)
-                    callIdsByIndex.set(index, id)
-                    callbacks.onToolCall?.(id, name ?? "Tool", args)
-                } else {
-                    const callId = id ?? callIdsByIndex.get(index)
-                    if (callId && args) callbacks.onToolCallArgs?.(callId, args)
-                }
-            } else if (parsed.type === "tool_result" && parsed.data) {
-                const content = typeof parsed.data.content === "string"
-                    ? parsed.data.content
-                    : JSON.stringify(parsed.data.content ?? "", null, 2)
-                callbacks.onToolResult?.(
-                    parsed.data.tool_call_id ?? undefined,
-                    parsed.data.name ?? "Tool",
-                    content,
-                    isToolError(parsed.data, content),
-                )
+            switch (event.type) {
+                case "response.output_text.delta":
+                    callbacks.onChunk(event.delta)
+                    break
+                case "response.output_item.added":
+                    if (event.item.type === "synapse:tool_call") {
+                        callbacks.onToolCall?.(event.item.id, event.item.name, event.item.arguments)
+                    }
+                    break
+                case "response.output_item.done":
+                    if (event.item.type === "synapse:tool_call") {
+                        callbacks.onToolResult?.(event.item.id, event.item.name, event.item.output ?? "", event.item.is_error)
+                    }
+                    break
+                // Incomplete means it was cut off, e.g. by the output token limit; it can still be continued
+                case "response.completed":
+                case "response.incomplete":
+                    callbacks.onResponseId?.(event.response.id)
+                    return
+                // Headers are already sent once streaming starts, so failures are reported as an event
+                case "error":
+                    throw new StreamError(event.error.message || "The response failed unexpectedly")
             }
         }
     }
+
+    throw new StreamError("The connection was lost before the reply was finished")
 }

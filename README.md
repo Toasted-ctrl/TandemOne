@@ -6,7 +6,7 @@ Mobile browsers are the primary target: every page is designed to work well on a
 
 ## Features
 
-- **Multi-provider chat** — stream responses from any configured provider and model, with adjustable sampling (temperature, top-p, top-k). Only the settings the selected model supports are offered. Code blocks are syntax highlighted in colours that follow the theme, and each has a copy button. The chat remembers whether you last used a model or an agent, and which one, showing its name straight away while the lists load (the name is corrected once they arrive).
+- **Multi-provider chat** — stream responses from any configured provider and model, with adjustable sampling (temperature, top-p, top-k). Only the settings the selected model supports are offered. The chat talks to SynapseAPI's Open Responses endpoint (`POST /api/v1/responses`), for models and agents alike. Each message continues from the last reply that finished, so a reply that failed isn't part of what the model sees next. Each reply is labelled with the model that wrote it and its provider (agent replies show just the agent's name). Code blocks are syntax highlighted in colours that follow the theme, and each has a copy button. The chat remembers whether you last used a model or an agent, and which one, showing its name straight away while the lists load (the name is corrected once they arrive).
 - **Chat agents** — build your own agents in the Playground's Chat agents tab: a name, an optional description, a system prompt, a model with sampling settings, and a set of tools. Agents can be viewed, edited and deleted later. In the chat, switch between talking to a model directly or to one of your agents; an agent always brings its own model and tools.
 - **Decision agents** — also in the Playground: agents on a System One model that answer a fixed set of choice, score and noul questions about a state that callers send, either as a single string or as named fields. Decision agents can be viewed, edited and deleted later.
 - **Decisions** — pick one of your decision agents on its own page and fill in the state it asks for. The inputs follow the agent's state definition, so the state always has the shape the agent expects.
@@ -37,9 +37,11 @@ Mobile browsers are the primary target: every page is designed to work well on a
     <td><img src="images/PLAYGROUND_CREATE.png" alt="Agent playground" width="250"></td>
   </tr>
   <tr>
+    <th>Switching providers mid-chat</th>
     <th>Usage statistics</th>
   </tr>
   <tr>
+    <td><img src="images/CHAT_MODEL_PERSISTENCE.png" alt="A chat that switches between models of three providers, each reply labelled with its model and provider, and the last model still recalling the first message" width="250"></td>
     <td><img src="images/SETTINGS_USAGE.png" alt="Usage statistics showing this month's spend with no spend limit, and tokens used broken down into input, cache read and output" width="250"></td>
   </tr>
 </table>
@@ -57,7 +59,7 @@ React 19, TypeScript, Tailwind CSS v4 (with the typography plugin), Vite, React 
 ### Prerequisites
 
 - Node.js 22+
-- A running SynapseAPI backend and an API key for it
+- A running SynapseAPI backend, version 0.9.0 or later (for the Open Responses endpoint), and an API key for it
 
 ### Development
 
@@ -126,6 +128,6 @@ src/
 ├── components/      UI components (chat window and toolbar, selectors, agent, skill and MCP forms, dialogs)
 ├── features/auth/   Google OAuth login
 ├── pages/           Route pages (chat, decisions, login, manage, my documents, playground, settings, privacy, terms)
-├── services/        API clients, one per endpoint (streaming chat, agents, skills, documents, providers, user, admin)
+├── services/        API clients, one per endpoint (streaming chat over Open Responses, agents, skills, documents, providers, user, admin)
 └── theme.ts         Light / dark / funky / Atelier / system theme handling
 ```

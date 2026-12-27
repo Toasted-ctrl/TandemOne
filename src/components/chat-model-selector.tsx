@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { modelName, type ModelCapability, type ProvidersOffering } from "../services/get-models"
 
 type ChatModelSelectorProps = {
@@ -26,6 +26,17 @@ export function ChatModelSelector({
 }: ChatModelSelectorProps) {
     const [open, setOpen] = useState(false)
     const containerRef = useRef<HTMLDivElement>(null)
+    const menuRef = useRef<HTMLDivElement>(null)
+    const selectedRef = useRef<HTMLButtonElement>(null)
+
+    // Opens the menu at the selected model, also when the list only loads after opening.
+    // Unlike scrollIntoView, this never scrolls the page itself.
+    useLayoutEffect(() => {
+        const menu = menuRef.current
+        const selected = selectedRef.current
+        if (!open || !menu || !selected) return
+        menu.scrollTop = selected.offsetTop - (menu.clientHeight - selected.offsetHeight) / 2
+    }, [open, offerings])
 
     useEffect(() => {
         function handleClick(e: MouseEvent) {
@@ -71,7 +82,7 @@ export function ChatModelSelector({
             </button>
 
             {open && (
-                <div className={`absolute left-0 z-50 ${placement === "up" ? "bottom-full mb-1.5" : "top-full mt-1.5"} max-h-72 min-w-56 overflow-y-auto rounded-xl border border-ui-700/50 bg-ui-900 py-1.5 shadow-xl shadow-black/10 dark:shadow-black/50`}>
+                <div ref={menuRef} className={`absolute left-0 z-50 ${placement === "up" ? "bottom-full mb-1.5" : "top-full mt-1.5"} max-h-72 min-w-56 overflow-y-auto rounded-xl border border-ui-700/50 bg-ui-900 py-1.5 shadow-xl shadow-black/10 dark:shadow-black/50`}>
                     {offerings === null && (
                         <div className="px-3 py-1.5 pl-8 text-xs text-ui-600 italic">Loading models...</div>
                     )}
@@ -93,6 +104,7 @@ export function ChatModelSelector({
                                         return (
                                             <button
                                                 key={m.model_id}
+                                                ref={selected ? selectedRef : undefined}
                                                 type="button"
                                                 title={m.model_id}
                                                 onClick={() => {

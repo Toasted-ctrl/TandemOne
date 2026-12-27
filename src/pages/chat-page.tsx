@@ -79,7 +79,8 @@ export function ChatPage() {
     const [parameters, setParameters] = useState<ModelParameters>({ temperature: null, top_p: null, top_k: null })
     // Tagged with the model it was fetched for, so a result for a previous model is never shown
     const [sampling, setSampling] = useState<ModelChoice & { support: ModelSamplingSupport } | null>(null)
-    const [threadId, setThreadId] = useState<string | null>(null)
+    // The last finished response, which the next message continues from
+    const [previousResponseId, setPreviousResponseId] = useState<string | null>(null)
     const [greeting, setGreeting] = useState(randomGreeting)
     const abortRef = useRef<AbortController | null>(null)
 
@@ -188,7 +189,14 @@ export function ChatPage() {
         setInput("")
         setLoading(true)
 
-        setMessages((prev) => [...prev, { role: "assistant", content: "", blocks: [{ type: "text", text: "" }], assistantName }])
+        setMessages((prev) => [...prev, {
+            role: "assistant",
+            content: "",
+            blocks: [{ type: "text", text: "" }],
+            assistantName,
+            // Only for models: an agent's owner chose its provider
+            providerName: mode === "model" ? provider : undefined,
+        }])
 
         const controller = new AbortController()
         abortRef.current = controller
@@ -231,9 +239,9 @@ export function ChatPage() {
 
             await streamAgent(
                 mode === "agent" && agentId
-                    ? { threadId, agentId, prompt: text }
+                    ? { previousResponseId, agentId, prompt: text }
                     : {
-                        threadId,
+                        previousResponseId,
                         provider,
                         model,
                         prompt: text,
@@ -267,22 +275,15 @@ export function ChatPage() {
                     onToolCall: (id, name, args) => {
                         appendBlock({ type: "tool", id, name, input: args, status: "running", startedAt: Date.now() })
                     },
-                    onToolCallArgs: (id, args) => {
-                        updateToolBlock(
-                            (b) => b.id === id,
-                            (b) => ({ ...b, input: b.input + args }),
-                        )
-                    },
                     onToolResult: (id, name, output, isError) => {
                         const status = isError ? "error" : "success"
                         updateToolBlock(
-                            // Without an id, pair with the latest running call of the same tool
-                            (b) => (id ? b.id === id : b.name === name && b.status === "running"),
+                            (b) => b.id === id,
                             (b) => ({ ...b, output, status, finishedAt: Date.now() }),
                             { type: "tool", id, name, input: "", output, status },
                         )
                     },
-                    onThreadId: (id) => setThreadId(id),
+                    onResponseId: setPreviousResponseId,
                 },
                 controller.signal,
             )
@@ -323,7 +324,7 @@ export function ChatPage() {
                 onNewChat={() => {
                     if (loading) abortRef.current?.abort()
                     setMessages([])
-                    setThreadId(null)
+                    setPreviousResponseId(null)
                     setLoading(false)
                     setGreeting(randomGreeting)
                 }}
