@@ -189,7 +189,14 @@ export function ChatPage() {
         setInput("")
         setLoading(true)
 
-        setMessages((prev) => [...prev, { role: "assistant", content: "", blocks: [{ type: "text", text: "" }], assistantName }])
+        setMessages((prev) => [...prev, {
+            role: "assistant",
+            content: "",
+            blocks: [{ type: "text", text: "" }],
+            assistantName,
+            // Only for models: an agent's owner chose its provider
+            providerName: mode === "model" ? provider : undefined,
+        }])
 
         const controller = new AbortController()
         abortRef.current = controller

@@ -30,6 +30,8 @@ export type Message = {
     blocks?: ContentBlock[]
     // Model (or, later, agent) name that produced an assistant message
     assistantName?: string
+    // Provider of that model; left out for agents, whose owner chose it
+    providerName?: string
     // Set when the reply failed, shown after whatever was received before the failure
     error?: string
 }
@@ -301,6 +303,7 @@ export function ChatWindow({ messages, loading, mode, greeting, greetingName, as
                                 {msg.assistantName && (
                                     <div className="mb-1.5 truncate text-[11px] font-medium text-ui-500">
                                         {msg.assistantName}
+                                        {msg.providerName && <span className="text-ui-600"> · {msg.providerName}</span>}
                                     </div>
                                 )}
                                 {msg.blocks?.length ? (
