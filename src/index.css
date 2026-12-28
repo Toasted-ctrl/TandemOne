@@ -378,6 +378,8 @@ body {
         linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
     background-size: 48px 48px;
     background-position: center;
+    /* Anchor the grid to the viewport: changing content height must not move it. */
+    background-attachment: fixed;
 }
 
 /* Primary call-to-action fill, matching the logo gradient */

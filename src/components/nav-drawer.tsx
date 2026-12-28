@@ -200,9 +200,10 @@ export function NavDrawer({ open, onClose }: NavDrawerProps) {
             >
                 <div className="flex items-center justify-between border-b border-ui-700/60 px-4 py-3">
                     <Wordmark className="text-xl" />
+                    {/* Match the header's menu control, keeping both bottom borders level. */}
                     <button
                         onClick={onClose}
-                        className="flex cursor-pointer items-center justify-center rounded-lg p-1.5 text-ui-400 transition hover:bg-ui-800 hover:text-ui-200"
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-ui-400 transition hover:bg-ui-800 hover:text-ui-200"
                     >
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M18 6L6 18M6 6l12 12" />
