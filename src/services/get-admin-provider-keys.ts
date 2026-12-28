@@ -17,7 +17,7 @@ export type AdminProviderKeysResponse = {
 export async function getAdminProviderKeys(): Promise<AdminProviderKeysResponse> {
     const applicationKey = import.meta.env.VITE_API_KEY
     const response = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL}/api/v1/admin/providers/keys`, {
+        `${import.meta.env.VITE_API_BASE_URL}/api/v1/admin/provider-keys`, {
             headers: {
                 'X-API-Key': applicationKey
             },

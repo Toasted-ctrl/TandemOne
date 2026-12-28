@@ -18,7 +18,7 @@ export type AdminProviderKey = {
 export async function addAdminProviderKey(payload: AdminProviderKeyPayload): Promise<AdminProviderKey> {
     const applicationKey = import.meta.env.VITE_API_KEY
     const response = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL}/api/v1/admin/providers/keys`, {
+        `${import.meta.env.VITE_API_BASE_URL}/api/v1/admin/provider-keys`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
