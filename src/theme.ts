@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-const STYLED_THEMES = ["funky", "atelier"] as const
+const STYLED_THEMES = ["funky", "atelier", "atelier-dark"] as const
 
 export type BaseThemePreference = "light" | "dark"
 export type StyledTheme = (typeof STYLED_THEMES)[number]
@@ -12,6 +12,7 @@ const THEME_COLORS: Record<BaseThemePreference | StyledTheme, string> = {
     dark: "#0a0a0b",
     funky: "#12052a",
     atelier: "#f1f1fb",
+    "atelier-dark": "#171825",
 }
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)")
 
@@ -26,7 +27,7 @@ export function getThemePreference(): ThemePreference {
 function applyTheme(preference: ThemePreference) {
     const styled = STYLED_THEMES.find((theme) => theme === preference)
     const dark = styled
-        ? styled === "funky"
+        ? styled === "funky" || styled === "atelier-dark"
         : preference === "dark" || (preference === "system" && darkQuery.matches)
     document.documentElement.classList.toggle("dark", dark)
     for (const theme of STYLED_THEMES) document.documentElement.classList.toggle(theme, theme === styled)

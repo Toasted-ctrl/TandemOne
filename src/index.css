@@ -233,22 +233,83 @@
     --color-amber-800: #f0c788;
     --color-amber-950: #fff0cf;
 }
-:root.atelier body {
+
+/*
+ * Atelier Dark keeps the editorial geometry and fruit-sweet accents, on
+ * midnight-periwinkle paper rather than a neutral black canvas.
+ */
+:root.atelier-dark {
+    color-scheme: dark;
+
+    --ui-50: #f8f5ff;
+    --ui-100: #efebfb;
+    --ui-200: #ded9ec;
+    --ui-300: #c1bad6;
+    --ui-400: #b3acc6;
+    --ui-500: #a7a0bb;
+    --ui-600: #a39ab8;
+    --ui-700: #444058;
+    --ui-800: #2d2b40;
+    --ui-900: #202133;
+    --ui-950: #171825;
+
+    --brand-100: #ffe2ef;
+    --brand-200: #ffbfdc;
+    --brand-300: #f599c6;
+    --brand-400: #ed81b7;
+    --brand-500: #e675a9;
+    --brand-600: #e17fab;
+
+    --color-flame-from: #f38b61;
+    --color-flame-to: #e975b9;
+
+    --color-red-300: #ffa5bd;
+    --color-red-400: #f589a8;
+    --color-green-400: #a1d071;
+    --color-sky-400: #8ddbe7;
+
+    --flame-fill-from: #cd94c0;
+    --flame-fill-to: #dca07f;
+
+    --grid-line: rgb(160 142 219 / 0.10);
+
+    --color-red-500: #e96a92;
+    --color-red-800: #8e3656;
+    --color-red-900: #6b2b44;
+    --color-red-950: #4d2035;
+    --color-green-300: #b5dc89;
+    --color-green-800: #456b2f;
+    --color-green-900: #344f29;
+    --color-green-950: #273b25;
+    --color-emerald-400: #72cece;
+    --color-emerald-500: #72cece;
+    --color-sky-300: #98dce7;
+    --color-indigo-400: #bda3f4;
+    --color-indigo-500: #bda3f4;
+    --color-violet-300: #d6a4f1;
+    --color-teal-300: #90d8d9;
+    --color-amber-300: #efba83;
+    --color-amber-400: #e6aa6c;
+    --color-amber-800: #81562c;
+    --color-amber-950: #493723;
+}
+
+:root:is(.atelier, .atelier-dark) body {
     font-family: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     line-height: 1.6;
 }
 
-:root.atelier :is(h1, h2, h3, h4) {
+:root:is(.atelier, .atelier-dark) :is(h1, h2, h3, h4) {
     font-weight: 600;
     letter-spacing: -0.035em;
 }
 
-:root.atelier :is(button, [role="button"], [role="radio"]),
-:root.atelier nav :is(p, a, .uppercase) {
+:root:is(.atelier, .atelier-dark) :is(button, [role="button"], [role="radio"]),
+:root:is(.atelier, .atelier-dark) nav :is(p, a, .uppercase) {
     font-family: "JetBrains Mono Variable", "SFMono-Regular", Consolas, monospace;
 }
 
-:root.atelier :focus-visible {
+:root:is(.atelier, .atelier-dark) :focus-visible {
     outline-color: var(--color-brand-400);
     outline-offset: 3px;
 }
@@ -256,6 +317,11 @@
 :root.atelier ::selection {
     color: var(--ui-50);
     background-color: #f3badc;
+}
+
+:root.atelier-dark ::selection {
+    color: var(--ui-950);
+    background-color: #c4b6df;
 }
 
 /* Small, deliberate families of colour; text and buttons retain accessible contrast. */
@@ -270,28 +336,39 @@
 :root.atelier main ul > li:nth-child(odd) > div:first-child { color: #146d7a; background-color: #d9f0f2; }
 :root.atelier main ul > li:nth-child(even) > div:first-child { color: #994b19; background-color: #ffebd3; }
 
+:root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(1) a) { color: #b5dc89; }
+:root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(2) a) { color: #f599c6; }
+:root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(3) a) { color: #efba83; }
+:root.atelier-dark :is(nav > div:nth-child(3) a) { color: #98dce7; }
+:root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(1) a[aria-current="page"]) { background-color: #2d402c; box-shadow: inset 3px 0 0 #8eb95f; }
+:root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(2) a[aria-current="page"]) { background-color: #48263f; box-shadow: inset 3px 0 0 #e886bd; }
+:root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(3) a[aria-current="page"]) { background-color: #483625; box-shadow: inset 3px 0 0 #e3a66a; }
+:root.atelier-dark :is(nav > div:nth-child(3) a[aria-current="page"]) { background-color: #263e46; box-shadow: inset 3px 0 0 #82cfda; }
+:root.atelier-dark :is(main ul > li:nth-child(odd) > div:first-child) { color: #98dce7; background-color: #263e46; }
+:root.atelier-dark :is(main ul > li:nth-child(even) > div:first-child) { color: #efba83; background-color: #483625; }
+
 body {
     @apply bg-ui-950 text-ui-200 antialiased;
 }
 
-:root.atelier :is([class*="shadow-"], [class*="shadow\/"]) {
+:root:is(.atelier, .atelier-dark) :is([class*="shadow-"], [class*="shadow\/"]) {
     --tw-shadow: 0 0 #0000;
     --tw-box-shadow: 0 0 #0000;
 }
 
-:root.atelier :is([class*="rounded-"], [rounded]) {
+:root:is(.atelier, .atelier-dark) :is([class*="rounded-"], [rounded]) {
     border-radius: 0;
 }
 
-:root.atelier :is(button, [role="button"], [role="radio"]) {
+:root:is(.atelier, .atelier-dark) :is(button, [role="button"], [role="radio"]) {
     font-weight: 500;
 }
 
-:root.atelier :is(nav, [role="radiogroup"]) :is(p, a, .uppercase) {
+:root:is(.atelier, .atelier-dark) :is(nav, [role="radiogroup"]) :is(p, a, .uppercase) {
     letter-spacing: 0.06em;
 }
 
-:root.atelier :is(.border-b, .border-t, .border-r, .border-l) {
+:root:is(.atelier, .atelier-dark) :is(.border-b, .border-t, .border-r, .border-l) {
     border-color: var(--color-ui-700);
 }
 
