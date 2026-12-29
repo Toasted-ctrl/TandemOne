@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getAdminAggregateSpendSummary, type AdminAggregateSpendSummary } from '../services/get-admin-aggregate-spend-summary'
 import type { SpendPeriod } from '../services/get-user-spend'
-import { formatPeriod, tokenFormatter, usdFormatter } from '../utils/usage-format'
+import { formatDuration, formatPeriod, tokenFormatter, usdFormatter } from '../utils/usage-format'
 import { ModelUsageBreakdown } from './model-usage-breakdown'
 
 const PERIODS: { value: SpendPeriod; label: string }[] = [
@@ -15,7 +15,7 @@ type LoadResult =
     | { period: SpendPeriod; data: AdminAggregateSpendSummary }
     | { period: SpendPeriod; error: string }
 
-// Spend and token usage across all users, with a per-model breakdown
+// Spend, token and transcription usage across all users, with a per-model breakdown
 export function TotalSpendCard() {
     const [period, setPeriod] = useState<SpendPeriod>('current_month')
     const [result, setResult] = useState<LoadResult | null>(null)
@@ -85,9 +85,13 @@ export function TotalSpendCard() {
                         {usdFormatter.format(Number(spend.total_spend_usd))}
                     </div>
                     <p className="mt-1 text-xs text-ui-500">
-                        {tokenFormatter.format(spend.total_token_count)} tokens · {formatPeriod(spend.from_date, spend.to_date)}
+                        {tokenFormatter.format(spend.total_token_count)} tokens
+                        {Number(spend.transcription_duration_seconds) > 0 && (
+                            <> · {formatDuration(spend.transcription_duration_seconds)} audio</>
+                        )}
+                        {' · '}{formatPeriod(spend.from_date, spend.to_date)}
                     </p>
-                    <ModelUsageBreakdown models={spend.models} totalSpendUsd={spend.total_spend_usd} />
+                    <ModelUsageBreakdown summary={spend} />
                 </div>
             )}
         </section>

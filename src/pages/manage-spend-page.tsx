@@ -14,7 +14,7 @@ import { updateAdminUserSpendLimit, type AdminUserSpendLimitUpdate } from '../se
 import { normalizeDecimalInput } from '../utils/decimal-input'
 import { noAutofillInputClassName, noAutofillInputProps } from '../utils/no-autofill-input'
 import { shortUserId } from '../utils/short-user-id'
-import { tokenFormatter, usdFormatter } from '../utils/usage-format'
+import { formatDuration, tokenFormatter, usdFormatter } from '../utils/usage-format'
 
 // Dollars and cents, no sign
 const USD_PATTERN = /^\d+(\.\d{1,2})?$/
@@ -360,9 +360,14 @@ function MonthSpend({ summary, limit }: { summary: AdminUserSpendSummary; limit:
                 {showShare && (
                     <> of {usdFormatter.format(limitAmount)} ({Math.round((spent / limitAmount) * 100)}%)</>
                 )}
-                <span className="text-ui-500"> · {tokenFormatter.format(summary.total_token_count)} tokens</span>
+                <span className="text-ui-500">
+                    {' · '}{tokenFormatter.format(summary.total_token_count)} tokens
+                    {Number(summary.transcription_duration_seconds) > 0 && (
+                        <> · {formatDuration(summary.transcription_duration_seconds)} audio</>
+                    )}
+                </span>
             </p>
-            <ModelUsageBreakdown models={summary.models} totalSpendUsd={summary.total_spend_usd} />
+            <ModelUsageBreakdown summary={summary} />
         </div>
     )
 }

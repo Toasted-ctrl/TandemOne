@@ -15,16 +15,35 @@ export type AdminModelUsage = {
     total_token_count: number
 }
 
+// Audio transcription usage for one transcription model
+export type AdminTranscriptionUsage = {
+    provider_id: string
+    provider_name: string
+    // The provider's model name, e.g. "gpt-transcribe"
+    model_id: string
+    transcription_count: number
+    // Decimal string
+    total_duration_seconds: string
+    total_spend_usd: string
+}
+
 // Spend across all Users for one period
 export type AdminAggregateSpendSummary = {
     // Half-open UTC range: [from_date, to_date)
     from_date: string
     to_date: string
     period: SpendPeriod
+    // token_spend_usd plus transcription_spend_usd
     total_spend_usd: string
+    token_spend_usd: string
     total_token_count: number
+    // Decimal string
+    transcription_duration_seconds: string
+    transcription_spend_usd: string
     // Ordered by spend, highest first; models without usage in the period are left out
     models: AdminModelUsage[]
+    // Ordered by spend, highest first; models without usage in the period are left out
+    transcriptions: AdminTranscriptionUsage[]
 }
 
 export async function getAdminAggregateSpendSummary(period: SpendPeriod = 'current_month'): Promise<AdminAggregateSpendSummary> {

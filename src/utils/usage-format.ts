@@ -21,3 +21,15 @@ export function formatPeriod(fromDate: string, toDate: string): string {
     const lastDay = new Date(new Date(toDate).getTime() - 1)
     return `${dateFormatter.format(new Date(fromDate))} – ${dateFormatter.format(lastDay)} (UTC)`
 }
+
+// Audio length, e.g. "42s", "12m 5s" or "3h 12m". Takes the API's decimal string of seconds.
+export function formatDuration(seconds: string | number): string {
+    const total = Math.round(Number(seconds))
+    if (!Number.isFinite(total) || total <= 0) return '0s'
+    const hours = Math.floor(total / 3600)
+    const minutes = Math.floor((total % 3600) / 60)
+    const secs = total % 60
+    if (hours > 0) return `${tokenFormatter.format(hours)}h ${minutes}m`
+    if (minutes > 0) return `${minutes}m ${secs}s`
+    return `${secs}s`
+}
