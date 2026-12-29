@@ -355,6 +355,13 @@ body {
     @apply bg-ui-950 text-ui-200 antialiased;
 }
 
+/* No rubber-band bounce or pull-to-refresh on the page itself: on phones it drags the
+   whole page, sticky header included, past the edge of the screen. */
+html,
+body {
+    overscroll-behavior: none;
+}
+
 :root:is(.atelier, .atelier-dark) :is([class*="shadow-"], [class*="shadow\/"]) {
     --tw-shadow: 0 0 #0000;
     --tw-box-shadow: 0 0 #0000;

@@ -261,7 +261,7 @@ export function ChatWindow({ messages, loading, mode, greeting, greetingName, as
 
     if (messages.length === 0) {
         return (
-            <div className="flex flex-1 flex-col items-center justify-center gap-3 overflow-y-auto px-6 text-center">
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 overflow-y-auto overscroll-y-contain px-6 text-center">
                 <LogoMark className="mb-4 h-14 w-[4.4rem] drop-shadow-[0_8px_24px_rgb(255_106_26/0.25)]" />
                 <p className="text-5xl font-extrabold tracking-tight text-ui-50">
                     <Greeting text={greeting || "Hello!"} name={greetingName} />
@@ -286,8 +286,9 @@ export function ChatWindow({ messages, loading, mode, greeting, greetingName, as
         )
     }
 
+    // overscroll-y-contain: reaching the first or last message doesn't drag the page along
     return (
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto overscroll-y-contain">
             <div className="mx-auto max-w-2xl px-4 py-6">
                 {messages.map((msg, i) =>
                     msg.role === "user" ? (
