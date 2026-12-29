@@ -1,5 +1,7 @@
 // Shared formatting for spend and token usage, as shown to users and admins
 
+import type { UserSpendLimit } from '../services/get-user-spend'
+
 export const usdFormatter = new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
@@ -32,4 +34,14 @@ export function formatDuration(seconds: string | number): string {
     if (hours > 0) return `${tokenFormatter.format(hours)}h ${minutes}m`
     if (minutes > 0) return `${minutes}m ${secs}s`
     return `${secs}s`
+}
+
+// A spend limit in words, e.g. "limited to $25.00 per month"
+export function describeSpendLimit(limit: UserSpendLimit): string {
+    const amount = Number(limit.spend_limit_usd)
+    return !limit.has_limit
+        ? 'no spend limit'
+        : amount <= 0
+            ? 'spending disabled ($0 limit)'
+            : `limited to ${usdFormatter.format(amount)} per month`
 }
