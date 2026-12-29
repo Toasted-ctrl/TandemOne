@@ -4,6 +4,17 @@ import { AppHeader } from "../components/app-header"
 import { BackToSettingsLink } from "../components/back-to-settings-link"
 import { getUser, type User } from "../services/get-user"
 
+function AccessBadge({ granted }: { granted: boolean }) {
+    const { label, className } = granted
+        ? { label: "Enabled", className: "bg-emerald-500/15 text-emerald-400" }
+        : { label: "Not enabled", className: "bg-ui-800 text-ui-400" }
+    return (
+        <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${className}`}>
+            {label}
+        </span>
+    )
+}
+
 export function SettingsPersonalPage() {
     const navigate = useNavigate()
     const [user, setUser] = useState<User | null>(null)
@@ -89,6 +100,19 @@ export function SettingsPersonalPage() {
                                 </button>
                             </div>
                             <div className="mt-1 break-all font-mono text-sm font-medium text-ui-50">{user.user_id}</div>
+                        </div>
+
+                        <h2 className="mt-10 text-sm font-semibold text-ui-300">Access</h2>
+                        <div className="mt-3 rounded-xl border border-ui-800 bg-ui-900">
+                            <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4">
+                                <div>
+                                    <div className="text-sm text-ui-400">Audio transcription</div>
+                                    {!user.has_transcription_access && (
+                                        <div className="mt-0.5 text-xs text-ui-500">Ask an admin if you need it.</div>
+                                    )}
+                                </div>
+                                <AccessBadge granted={user.has_transcription_access} />
+                            </div>
                         </div>
                     </>
                 )}

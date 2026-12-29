@@ -5,6 +5,8 @@ export type User = {
     email: string
     is_admin: boolean
     is_super_admin: boolean
+    // Whether the User may transcribe audio (e.g. voice input)
+    has_transcription_access: boolean
 }
 
 export function isAdmin(user: User): boolean {
