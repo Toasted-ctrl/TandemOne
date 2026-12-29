@@ -2,10 +2,9 @@ import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { AppHeader } from "../components/app-header"
 import { BackToSettingsLink } from "../components/back-to-settings-link"
-import { TokenStat } from "../components/token-stat"
 import { getUser } from "../services/get-user"
 import { getUserSpend, type UserSpend } from "../services/get-user-spend"
-import { formatPeriod, tokenFormatter, usdFormatter } from "../utils/usage-format"
+import { formatDuration, formatPeriod, tokenFormatter, usdFormatter } from "../utils/usage-format"
 
 function LimitBadge({ hasLimit, spendDisabled }: { hasLimit: boolean; spendDisabled: boolean }) {
     const { label, className } = !hasLimit
@@ -20,14 +19,28 @@ function LimitBadge({ hasLimit, spendDisabled }: { hasLimit: boolean; spendDisab
     )
 }
 
+// One labelled row in a card's breakdown list, e.g. "Input  12,345"
+function UsageLine({ label, value, emphasis = false }: { label: string; value: string; emphasis?: boolean }) {
+    return (
+        <div className="flex items-baseline justify-between gap-3 py-2">
+            <dt className={emphasis ? "font-medium text-ui-200" : "text-ui-400"}>{label}</dt>
+            <dd className={`tabular-nums ${emphasis ? "font-semibold text-ui-50" : "text-ui-100"}`}>{value}</dd>
+        </div>
+    )
+}
+
 export function SettingsUsagePage() {
     const navigate = useNavigate()
     const [spend, setSpend] = useState<UserSpend | null>(null)
+    const [hasTranscriptionAccess, setHasTranscriptionAccess] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
         getUser()
-            .then(() => getUserSpend("current_month"))
+            .then((user) => {
+                setHasTranscriptionAccess(user.has_transcription_access)
+                return getUserSpend("current_month")
+            })
             .then(setSpend)
             .catch((err: unknown) => {
                 if (err instanceof Error && err.message === "Failed to fetch user") {
@@ -47,6 +60,13 @@ export function SettingsUsagePage() {
     const percent = showProgress ? Math.min(100, (total / limit) * 100) : 0
     const remaining = Math.max(0, limit - total)
     const barColor = percent >= 90 ? "bg-red-500" : percent >= 75 ? "bg-amber-500" : "bg-emerald-500"
+    // Users who can't transcribe and never have see the page without $0 transcription rows;
+    // anyone with usage sees it, even if their access has since been removed
+    const showTranscription = spend !== null && (
+        hasTranscriptionAccess
+        || Number(spend.usage.transcription_duration_seconds) > 0
+        || Number(spend.usage.transcription_spend_usd) > 0
+    )
 
     return (
         <div className="flex min-h-svh flex-col bg-ui-950 bg-grid">
@@ -58,7 +78,7 @@ export function SettingsUsagePage() {
                     Usage statistics
                 </h1>
                 <p className="mt-2 text-sm text-ui-400">
-                    Your spend and token usage for the current month.
+                    Your spend and usage for the current month.
                 </p>
                 {spend && (
                     <p className="mt-1 text-xs text-ui-500">
@@ -76,7 +96,7 @@ export function SettingsUsagePage() {
                     <>
                     <div className="mt-8 rounded-xl border border-ui-800 bg-ui-900 px-5 py-5">
                         <div className="flex items-center gap-2">
-                            <span className="text-sm text-ui-400">Spend</span>
+                            <span className="text-sm text-ui-400">{showTranscription ? "Total spend" : "Spend"}</span>
                             <LimitBadge hasLimit={hasLimit} spendDisabled={spendDisabled} />
                         </div>
 
@@ -124,6 +144,14 @@ export function SettingsUsagePage() {
                                 </div>
                             </>
                         )}
+
+                        {showTranscription && (
+                            <dl className="mt-4 divide-y divide-ui-800 border-t border-ui-800 text-sm">
+                                <UsageLine label="Tokens" value={usdFormatter.format(Number(spend.usage.token_spend_usd))} />
+                                <UsageLine label="Transcription" value={usdFormatter.format(Number(spend.usage.transcription_spend_usd))} />
+                                <UsageLine label="Total" value={usdFormatter.format(Number(spend.usage.total_spend_usd))} emphasis />
+                            </dl>
+                        )}
                     </div>
 
                     <div className="mt-4 rounded-xl border border-ui-800 bg-ui-900 px-5 py-5">
@@ -131,12 +159,21 @@ export function SettingsUsagePage() {
                         <div className="mt-3 text-3xl font-bold tracking-tight tabular-nums text-ui-50">
                             {tokenFormatter.format(spend.usage.total_token_count)}
                         </div>
-                        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                            <TokenStat label="Input" value={spend.usage.input_token_count} />
-                            <TokenStat label="Cache read" value={spend.usage.cache_read_token_count} />
-                            <TokenStat label="Output" value={spend.usage.output_token_count} />
-                        </div>
+                        <dl className="mt-4 divide-y divide-ui-800 border-t border-ui-800 text-sm">
+                            <UsageLine label="Input" value={tokenFormatter.format(spend.usage.input_token_count)} />
+                            <UsageLine label="Cache read" value={tokenFormatter.format(spend.usage.cache_read_token_count)} />
+                            <UsageLine label="Output" value={tokenFormatter.format(spend.usage.output_token_count)} />
+                        </dl>
                     </div>
+
+                    {showTranscription && (
+                        <div className="mt-4 rounded-xl border border-ui-800 bg-ui-900 px-5 py-5">
+                            <span className="text-sm text-ui-400">Audio transcribed</span>
+                            <div className="mt-3 text-3xl font-bold tracking-tight tabular-nums text-ui-50">
+                                {formatDuration(spend.usage.transcription_duration_seconds)}
+                            </div>
+                        </div>
+                    )}
                     </>
                 )}
             </div>

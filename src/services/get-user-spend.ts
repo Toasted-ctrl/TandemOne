@@ -6,12 +6,17 @@ export type UserSpendUsage = {
     from_date: string
     to_date: string
     period: SpendPeriod
+    // token_spend_usd plus transcription_spend_usd
     total_spend_usd: string
+    token_spend_usd: string
     input_token_count: number
     cache_read_token_count: number
     output_token_count: number
     // Sum of input, cache read and output token counts
     total_token_count: number
+    // Decimal string
+    transcription_duration_seconds: string
+    transcription_spend_usd: string
 }
 
 export type UserSpendLimit = {
