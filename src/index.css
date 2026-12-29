@@ -372,14 +372,30 @@ body {
     border-color: var(--color-ui-700);
 }
 
+/* The grid is drawn on a fixed layer rather than with background-attachment: fixed,
+   which mobile browsers ignore (the grid then scrolls with the page). The layer is
+   anchored to the viewport, so neither scrolling nor content height moves it.
+   isolation keeps the layer above the element's own background but below its content. */
 @utility bg-grid {
-    background-image:
-        linear-gradient(var(--grid-line) 1px, transparent 1px),
-        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-    background-size: 48px 48px;
-    background-position: center;
-    /* Anchor the grid to the viewport: changing content height must not move it. */
-    background-attachment: fixed;
+    isolation: isolate;
+
+    &::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        /* The largest viewport, so the layer doesn't resize (and shift the grid)
+           when a mobile address bar shows or hides */
+        height: 100lvh;
+        z-index: -1;
+        pointer-events: none;
+        background-image:
+            linear-gradient(var(--grid-line) 1px, transparent 1px),
+            linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+        background-size: 48px 48px;
+        background-position: center;
+    }
 }
 
 /* Primary call-to-action fill, matching the logo gradient */
