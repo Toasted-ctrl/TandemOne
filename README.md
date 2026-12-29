@@ -1,36 +1,21 @@
 # Tandem One
 
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22%2B-5FA04E?logo=nodedotjs&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![nginx](https://img.shields.io/badge/nginx-009639?logo=nginx&logoColor=white)
+[![SynapseAPI](https://img.shields.io/badge/SynapseAPI-0.9.5%2B-7B3FE4)](https://github.com/Toasted-ctrl/SynapseAPI)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+> [!NOTE]
+> This document was last reviewed on 2026-12-29.
+
 A web-based AI chat frontend for [SynapseAPI](https://github.com/Toasted-ctrl/SynapseAPI). Chat with models from multiple providers or with your own agents, give them tools (MCP servers, web search, your files, memories and skills), and manage it all from the browser.
 
 Mobile browsers are the primary target: every page is designed to work well on a phone first and scale up to larger screens.
-
-## Features
-
-- **Multi-provider chat** — stream responses from any configured provider and model, with adjustable sampling (temperature, top-p, top-k). Only the settings the selected model supports are offered. The chat talks to SynapseAPI's Open Responses endpoint (`POST /api/v1/responses`), for models and agents alike. Each message continues from the last reply that finished, so a reply that failed isn't part of what the model sees next. Each reply is labelled with the model that wrote it and its provider (agent replies show just the agent's name). Code blocks are syntax highlighted in colours that follow the theme, and each has a copy button. The chat remembers whether you last used a model or an agent, and which one, showing its name straight away while the lists load (the name is corrected once they arrive).
-- **Chat agents** — build your own agents in the Playground's Chat agents tab: a name, an optional description, a system prompt, a model with sampling settings, and a set of tools. Agents can be viewed, edited and deleted later. In the chat, switch between talking to a model directly or to one of your agents; an agent always brings its own model and tools.
-- **Decision agents** — also in the Playground: agents on a System One model that answer a fixed set of choice, score and noul questions about a state that callers send, either as a single string or as named fields. Decision agents can be viewed, edited and deleted later.
-- **Decisions** — pick one of your decision agents on its own page and fill in the state it asks for. The inputs follow the agent's state definition, so the state always has the shape the agent expects.
-- **Tool use** — MCP tools, web search, and search over your own files, memories and skills. MCP servers are available once an admin has given you access to them. Tool calls and their results are shown inline in the conversation and can be expanded to see the details.
-- **Web search** — opt-in per conversation; off by default and clearly highlighted when enabled.
-- **Voice input** — users with transcription access get a microphone button in the chat input. Hold it to speak and let go to have the recording transcribed; the text is added after whatever is already typed, so it can be checked and edited before sending. Sliding away from the button before letting go, or pressing Escape, discards the recording, and a recording stops by itself after five minutes. Recordings are sent to OpenAI for transcription, as the Privacy Policy explains.
-- **My documents** — upload files (PDF, DOCX, TXT, MD, CSV) or save text memories to a personal vector store for retrieval.
-- **Skills** — write reusable instructions for your models and agents. Skill descriptions are indexed so they can be discovered through vector search, and instructions can be edited in place.
-- **Navigation** — a menu opened from the top left groups the pages into Inference (Chat and Decisions) and Build (Playground and My Documents), with Settings and the app and API versions at the bottom. Admins also see Manage and Monitor. In the Atelier themes each section has its own colour.
-- **Manage and Monitor (admins only)** — admins get two extra sections in the navigation. Manage, for changing things, has five pages:
-  - **Models** — choose which models users can pick, in two tabs: Chat completion (for chat and chat agents) and System One (for decision agents). Admins add a model to a provider with its model ID (exactly as the provider expects it) and a human-friendly name, which is what users see, plus its pricing: the price per million input, cache read and output tokens, in USD or EUR. Spend is calculated from these prices. Ollama models aren't priced, so their pricing fields are hidden and their usage costs nothing. Each model shows its prices in the list, or a warning if none are set. Each model has a switch to disable it without removing it (asking for confirmation first, so it can't be flipped by accident), and an edit button that opens a panel to rename it, move it to the other expertise, change its pricing, or delete it after a confirmation. Pick a provider at the top to see and add its models; they're listed alphabetically by name. Disabled providers are marked in the picker, with a note that their models aren't available. As in the Playground, the add panel starts collapsed on small screens.
-  - **Providers** — list the configured providers with their base URL and hosting. Admins add a provider (name, base URL, connection type, internal or external, API key required or not, and an optional MAC address). Each provider has a switch to disable it without removing it, which makes all of its models unavailable until it's enabled again; it asks for confirmation first. An edit button opens a panel with the connection type and API key requirement, and lets admins change the base URL, switch OpenAI-compatible providers between the Chat Completions and Responses APIs, or delete the provider after a confirmation. The other fields can't be changed once a provider is added.
-  - **API Keys** — set the API key for each provider that needs one. Keys are shared by all users and stored encrypted, so users no longer bring their own. Each provider shows whether it has a key, with the first characters and the expiry date of a configured key. A key is added with an expiry of 30, 90, 180 or 365 days. A configured key has an edit button that opens a panel to rotate it to a new key, which takes over at once, or to deactivate it after a confirmation, so the provider can't be used until a new key is added.
-  - **Tools** — list the MCP servers available to agents, alphabetically with their URL, and add new ones (name, transport and URL). Each server has a switch to disable it without removing it (disabled servers are hidden from users and skipped by agents that use them), and an edit button that opens a panel to change its name, transport or URL, or delete it after a confirmation. Streamable HTTP servers are added by their base URL, without `/mcp` at the end. An access button opens a panel listing the users who may use the server, where an admin can revoke access or find a user by email and grant access to each of their accounts (one per client). Admins can use every server and aren't listed.
-  - **User Privileges** — change what each user may do. Look a user up by email address to see their accounts, one for each client they sign in through. Each account is listed with its client name, user ID (shortened on small screens) and a colour-coded client type: web app, CLI or service account. Each account has its own settings: open it to set its monthly spend limit. It shows what the account has spent this month (and how much of its limit that is) and its current limit; enter an amount in USD and choose whether the limit is enforced. Users without a configured limit can't spend at all, and a $0 limit has the same effect. A link opens the same account on the Spend page.
-
-  Monitor, for looking without changing anything, has one page:
-  - **Spend** — see what's being spent. A switch at the top picks this or last calendar month (UTC) for the whole page. A card shows the total spend across all users for that month, with the number of tokens used and a breakdown by model: each model's spend, its share of the total, and its input, cache read and output tokens. Below it, look a user up by email address and open one of their accounts to see what it spent that month, with the same breakdown by model, and its current limit. Switching months updates the total and the open account together. A link opens the same account on the User Privileges page to change the limit.
-
-  Both sections are hidden from other users, and the API checks admin rights itself.
-- **Settings** — pick a light, dark, funky, Atelier, Atelier Dark or system theme, and open two pages:
-  - **Personal** — your name and user ID, with a button to copy the ID (others need it to share an agent with you). Under Access it shows whether you may use audio transcription; if not, ask an admin.
-  - **Usage statistics** — what you've spent this calendar month (UTC), how many tokens you've used (broken down into input, cache read and output), and whether you have a monthly spend limit. If you can transcribe, spend is split into tokens and transcription, and the page shows how much audio you've transcribed. With a limit, you also see how much of it you've used and how much is left. If your limit is $0, the page tells you that spending is disabled and to contact your Administrator.
-- **Google login** — authentication via Google OAuth.
 
 <table>
   <tr>
@@ -65,6 +50,34 @@ Mobile browsers are the primary target: every page is designed to work well on a
   </tr>
 </table>
 
+## Features
+
+- **Multi-provider chat** — stream responses from any configured provider and model, with adjustable sampling (temperature, top-p, top-k). Only the settings the selected model supports are offered. The chat talks to SynapseAPI's Open Responses endpoint (`POST /api/v1/responses`), for models and agents alike. Each message continues from the last reply that finished, so a reply that failed isn't part of what the model sees next. Each reply is labelled with the model that wrote it and its provider (agent replies show just the agent's name). Code blocks are syntax highlighted in colours that follow the theme, and each has a copy button. The chat remembers whether you last used a model or an agent, and which one, showing its name straight away while the lists load (the name is corrected once they arrive).
+- **Chat agents** — build your own agents in the Playground's Chat agents tab: a name, an optional description, a system prompt, a model with sampling settings, and a set of tools. Agents can be viewed, edited and deleted later. In the chat, switch between talking to a model directly or to one of your agents; an agent always brings its own model and tools.
+- **Decision agents** — also in the Playground: agents on a System One model that answer a fixed set of choice, score and noul questions about a state that callers send, either as a single string or as named fields. Decision agents can be viewed, edited and deleted later.
+- **Decisions** — pick one of your decision agents on its own page and fill in the state it asks for. The inputs follow the agent's state definition, so the state always has the shape the agent expects.
+- **Tool use** — MCP tools, web search, and search over your own files, memories and skills. MCP servers are available once an admin has given you access to them. Tool calls and their results are shown inline in the conversation and can be expanded to see the details.
+- **Web search** — opt-in per conversation; off by default and clearly highlighted when enabled.
+- **Voice input** — users with transcription access get a microphone button in the chat input. Hold it to speak and let go to have the recording transcribed; the text is added after whatever is already typed, so it can be checked and edited before sending. Sliding away from the button before letting go, or pressing Escape, discards the recording, and a recording stops by itself after five minutes. Recordings are sent to OpenAI for transcription, as the Privacy Policy explains.
+- **My documents** — upload files (PDF, DOCX, TXT, MD, CSV) or save text memories to a personal vector store for retrieval.
+- **Skills** — write reusable instructions for your models and agents. Skill descriptions are indexed so they can be discovered through vector search, and instructions can be edited in place.
+- **Navigation** — a menu opened from the top left groups the pages into Inference (Chat and Decisions) and Build (Playground and My Documents), with Settings and the app and API versions at the bottom. Admins also see Manage and Monitor. In the Atelier themes each section has its own colour.
+- **Manage and Monitor (admins only)** — admins get two extra sections in the navigation. Manage, for changing things, has five pages:
+  - **Models** — choose which models users can pick, in two tabs: Chat completion (for chat and chat agents) and System One (for decision agents). Admins add a model to a provider with its model ID (exactly as the provider expects it) and a human-friendly name, which is what users see, plus its pricing: the price per million input, cache read and output tokens, in USD or EUR. Spend is calculated from these prices. Ollama models aren't priced, so their pricing fields are hidden and their usage costs nothing. Each model shows its prices in the list, or a warning if none are set. Each model has a switch to disable it without removing it (asking for confirmation first, so it can't be flipped by accident), and an edit button that opens a panel to rename it, move it to the other expertise, change its pricing, or delete it after a confirmation. Pick a provider at the top to see and add its models; they're listed alphabetically by name. Disabled providers are marked in the picker, with a note that their models aren't available. As in the Playground, the add panel starts collapsed on small screens.
+  - **Providers** — list the configured providers with their base URL and hosting. Admins add a provider (name, base URL, connection type, internal or external, API key required or not, and an optional MAC address). Each provider has a switch to disable it without removing it, which makes all of its models unavailable until it's enabled again; it asks for confirmation first. An edit button opens a panel with the connection type and API key requirement, and lets admins change the base URL, switch OpenAI-compatible providers between the Chat Completions and Responses APIs, or delete the provider after a confirmation. The other fields can't be changed once a provider is added.
+  - **API Keys** — set the API key for each provider that needs one. Keys are shared by all users and stored encrypted, so users no longer bring their own. Each provider shows whether it has a key, with the first characters and the expiry date of a configured key. A key is added with an expiry of 30, 90, 180 or 365 days. A configured key has an edit button that opens a panel to rotate it to a new key, which takes over at once, or to deactivate it after a confirmation, so the provider can't be used until a new key is added.
+  - **Tools** — list the MCP servers available to agents, alphabetically with their URL, and add new ones (name, transport and URL). Each server has a switch to disable it without removing it (disabled servers are hidden from users and skipped by agents that use them), and an edit button that opens a panel to change its name, transport or URL, or delete it after a confirmation. Streamable HTTP servers are added by their base URL, without `/mcp` at the end. An access button opens a panel listing the users who may use the server, where an admin can revoke access or find a user by email and grant access to each of their accounts (one per client). Admins can use every server and aren't listed.
+  - **User Privileges** — change what each user may do. Look a user up by email address to see their accounts, one for each client they sign in through. Each account is listed with its client name, user ID (shortened on small screens) and a colour-coded client type: web app, CLI or service account. Each account has its own settings: open it to set its monthly spend limit. It shows what the account has spent this month (and how much of its limit that is) and its current limit; enter an amount in USD and choose whether the limit is enforced. Users without a configured limit can't spend at all, and a $0 limit has the same effect. A link opens the same account on the Spend page.
+
+  Monitor, for looking without changing anything, has one page:
+  - **Spend** — see what's being spent. A switch at the top picks this or last calendar month (UTC) for the whole page. A card shows the total spend across all users for that month, with the number of tokens used and a breakdown by model: each model's spend, its share of the total, and its input, cache read and output tokens. Below it, look a user up by email address and open one of their accounts to see what it spent that month, with the same breakdown by model, and its current limit. Switching months updates the total and the open account together. A link opens the same account on the User Privileges page to change the limit.
+
+  Both sections are hidden from other users, and the API checks admin rights itself.
+- **Settings** — pick a light, dark, funky, Atelier, Atelier Dark or system theme, and open two pages:
+  - **Personal** — your name and user ID, with a button to copy the ID (others need it to share an agent with you). Under Access it shows whether you may use audio transcription; if not, ask an admin.
+  - **Usage statistics** — what you've spent this calendar month (UTC), how many tokens you've used (broken down into input, cache read and output), and whether you have a monthly spend limit. If you can transcribe, spend is split into tokens and transcription, and the page shows how much audio you've transcribed. With a limit, you also see how much of it you've used and how much is left. If your limit is $0, the page tells you that spending is disabled and to contact your Administrator.
+- **Google login** — authentication via Google OAuth.
+
 ## Mobile first
 
 A good experience in mobile browsers comes first. Layouts start from small screens and widen with Tailwind's responsive breakpoints, and long content such as code, links and IDs wraps or scrolls instead of overflowing the screen. When building or changing a page, check it at phone widths before desktop ones. Testing is currently done mainly on an iPhone 17 Pro Max, so smaller phones and Android browsers have had less coverage.
@@ -78,7 +91,7 @@ React 19, TypeScript, Tailwind CSS v4 (with the typography plugin), Vite, React 
 ### Prerequisites
 
 - Node.js 22+
-- A running SynapseAPI backend, version 0.9.2 or later (for the Open Responses endpoint, and the provider key endpoints under `/admin/provider-keys`), and an API key for it
+- A running SynapseAPI backend, version 0.9.5 or later (0.9.5 adds the transcription endpoint behind voice input, and 0.9.4 the spend and transcription figures), and an API key for it
 
 ### Development
 
@@ -119,15 +132,6 @@ docker run -p 8080:80 \
   aife
 ```
 
-### Releasing
-
-`build.sh` bumps the version in `VERSION`, builds the image and pushes it to your registry:
-
-```sh
-REGISTRY=your-registry.example.com:5000 ./build.sh          # patch bump (default)
-REGISTRY=your-registry.example.com:5000 ./build.sh minor    # or: major
-```
-
 ## Environment variables
 
 | Variable | Description |
@@ -139,14 +143,3 @@ REGISTRY=your-registry.example.com:5000 ./build.sh minor    # or: major
 | `VITE_CONTACT_EMAIL` | Optional. Contact address shown in the privacy policy; without it, users are told to contact their administrator |
 
 > **Note:** all of these values are served to the browser, and the legal pages can be read without signing in. The API key is therefore visible to anyone who can load the app. Treat it as an application identifier, not a secret; user access is controlled by the Google login session.
-
-## Project structure
-
-```
-src/
-├── components/      UI components (chat window and toolbar, selectors, agent, skill and MCP forms, dialogs)
-├── features/auth/   Google OAuth login
-├── pages/           Route pages (chat, decisions, login, manage, monitor, my documents, playground, settings, privacy, terms)
-├── services/        API clients, one per endpoint (streaming chat over Open Responses, agents, skills, documents, providers, user, admin)
-└── theme.ts         Light / dark / funky / Atelier / Atelier Dark / system theme handling
-```
