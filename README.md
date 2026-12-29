@@ -24,8 +24,8 @@ Mobile browsers are the primary target: every page is designed to work well on a
     <th>Switching providers mid-chat</th>
   </tr>
   <tr>
-    <td><img src="images/NAVBAR.png" alt="The navigation menu with the Inference, Build, Manage and Monitor sections, and Settings and the app and API versions at the bottom" width="250"></td>
-    <td><img src="images/CHAT_AGENT_NEW.png" alt="A new chat with an agent, which greets the user and says what it can help with" width="250"></td>
+    <td><img src="images/NAVBAR.png" alt="The navigation menu in the Funky theme, with pastel colour-coded Inference, Build, Manage and Monitor sections, and Settings and the app and API versions at the bottom" width="250"></td>
+    <td><img src="images/CHAT_AGENT_NEW.png" alt="A chat in the Funky theme with a Weekend Planner agent, showing a relaxed Saturday itinerary and the message composer" width="250"></td>
     <td><img src="images/CHAT_MODEL_PERSISTENCE.png" alt="A chat that switches between models of three providers, each reply labelled with its model and provider, and the last model still recalling the first message" width="250"></td>
   </tr>
   <tr>
@@ -35,8 +35,8 @@ Mobile browsers are the primary target: every page is designed to work well on a
   </tr>
   <tr>
     <td><img src="images/DECISION_AGENT_RESULT.png" alt="A decision agent run on a state, with the answer to its question" width="250"></td>
-    <td><img src="images/SETTINGS.png" alt="Settings in the Atelier Dark theme, with links to Personal and Usage statistics and the theme picker" width="250"></td>
-    <td><img src="images/SETTINGS_USAGE.png" alt="Usage statistics showing this month's spend split into tokens and transcription, tokens used broken down into input, cache read and output, and the audio transcribed" width="250"></td>
+    <td><img src="images/SETTINGS.png" alt="Settings in the mint-green Funky theme, with pastel cards, chunky outlines and the Light, Dark, Funky and System theme picker" width="250"></td>
+    <td><img src="images/SETTINGS_USAGE.png" alt="Usage statistics in the Dark theme, showing this month's spend split into tokens and transcription, tokens used broken down into input, cache read and output, and the audio transcribed" width="250"></td>
   </tr>
   <tr>
     <th>User privileges (admin)</th>
@@ -45,8 +45,8 @@ Mobile browsers are the primary target: every page is designed to work well on a
   </tr>
   <tr>
     <td><img src="images/ADMIN_USER_PRIVILEGES_SET.png" alt="The User Privileges page listing a user's accounts, with one opened to show its spend this month and its spend limit" width="250"></td>
-    <td><img src="images/ADMIN_MONITOR_SPEND_USER.png" alt="The Spend page with the total spend across all users, and one account's spend this month below it" width="250"></td>
-    <td><img src="images/ADMIN_MODELS_EDIT.png" alt="The Models page in the Atelier Dark theme, with a model opened to change its name, expertise and pricing" width="250"></td>
+    <td><img src="images/ADMIN_MONITOR_SPEND_USER.png" alt="The Spend page in the Dark theme, with the total spend across all users and a demo account's spend this month below it" width="250"></td>
+    <td><img src="images/ADMIN_MODELS_EDIT.png" alt="The Models page in the Dark theme, with a model opened to change its name, expertise and pricing" width="250"></td>
   </tr>
 </table>
 
@@ -61,7 +61,7 @@ Mobile browsers are the primary target: every page is designed to work well on a
 - **Voice input** — users with transcription access get a microphone button in the chat input. Hold it to speak and let go to have the recording transcribed; the text is added after whatever is already typed, so it can be checked and edited before sending. Sliding away from the button before letting go, or pressing Escape, discards the recording, and a recording stops by itself after five minutes. Recordings are sent to OpenAI for transcription, as the Privacy Policy explains.
 - **My documents** — upload files (PDF, DOCX, TXT, MD, CSV) or save text memories to a personal vector store for retrieval.
 - **Skills** — write reusable instructions for your models and agents. Skill descriptions are indexed so they can be discovered through vector search, and instructions can be edited in place.
-- **Navigation** — a menu opened from the top left groups the pages into Inference (Chat and Decisions) and Build (Playground and My Documents), with Settings and the app and API versions at the bottom. Admins also see Manage and Monitor. In the Atelier themes each section has its own colour.
+- **Navigation** — a menu opened from the top left groups the pages into Inference (Chat and Decisions) and Build (Playground and My Documents), with Settings and the app and API versions at the bottom. Admins also see Manage and Monitor. Each navigation section has its own colour.
 - **Manage and Monitor (admins only)** — admins get two extra sections in the navigation. Manage, for changing things, has five pages:
   - **Models** — choose which models users can pick, in two tabs: Chat completion (for chat and chat agents) and System One (for decision agents). Admins add a model to a provider with its model ID (exactly as the provider expects it) and a human-friendly name, which is what users see, plus its pricing: the price per million input, cache read and output tokens, in USD or EUR. Spend is calculated from these prices. Ollama models aren't priced, so their pricing fields are hidden and their usage costs nothing. Each model shows its prices in the list, or a warning if none are set. Each model has a switch to disable it without removing it (asking for confirmation first, so it can't be flipped by accident), and an edit button that opens a panel to rename it, move it to the other expertise, change its pricing, or delete it after a confirmation. Pick a provider at the top to see and add its models; they're listed alphabetically by name. Disabled providers are marked in the picker, with a note that their models aren't available. As in the Playground, the add panel starts collapsed on small screens.
   - **Providers** — list the configured providers with their base URL and hosting. Admins add a provider (name, base URL, connection type, internal or external, API key required or not, and an optional MAC address). Each provider has a switch to disable it without removing it, which makes all of its models unavailable until it's enabled again; it asks for confirmation first. An edit button opens a panel with the connection type and API key requirement, and lets admins change the base URL, switch OpenAI-compatible providers between the Chat Completions and Responses APIs, or delete the provider after a confirmation. The other fields can't be changed once a provider is added.
@@ -73,7 +73,8 @@ Mobile browsers are the primary target: every page is designed to work well on a
   - **Spend** — see what's being spent. A switch at the top picks this or last calendar month (UTC) for the whole page. A card shows the total spend across all users for that month, with the number of tokens used and a breakdown by model: each model's spend, its share of the total, and its input, cache read and output tokens. Below it, look a user up by email address and open one of their accounts to see what it spent that month, with the same breakdown by model, and its current limit. Switching months updates the total and the open account together. A link opens the same account on the User Privileges page to change the limit.
 
   Both sections are hidden from other users, and the API checks admin rights itself.
-- **Settings** — pick a light, dark, funky, Atelier, Atelier Dark or system theme, and open two pages:
+- **Themes** — choose **Light** for periwinkle paper and fruit-sweet accents, **Dark** for the same editorial styling on midnight-periwinkle surfaces, or **System** to follow your device's light or dark preference. **Funky** keeps the mint-green canvas but adds pastel colour washes, lilac cards, aubergine outlines, chunky offset shadows and candy-bright pink, violet and orange accents. Every theme uses the same square geometry, Inter body text, JetBrains Mono controls and a different colour for each navigation section.
+- **Settings** — pick a theme and open two pages:
   - **Personal** — your name and user ID, with a button to copy the ID (others need it to share an agent with you). Under Access it shows whether you may use audio transcription; if not, ask an admin.
   - **Usage statistics** — what you've spent this calendar month (UTC), how many tokens you've used (broken down into input, cache read and output), and whether you have a monthly spend limit. If you can transcribe, spend is split into tokens and transcription, and the page shows how much audio you've transcribed. With a limit, you also see how much of it you've used and how much is left. If your limit is $0, the page tells you that spending is disabled and to contact your Administrator.
 - **Google login** — authentication via Google OAuth.

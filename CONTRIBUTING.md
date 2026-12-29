@@ -21,7 +21,7 @@ src/
 ├── pages/           Route pages (chat, decisions, login, manage, monitor, my documents, playground, settings, privacy, terms)
 ├── services/        API clients, one per endpoint (streaming chat over Open Responses, agents, skills, documents, providers, user, admin)
 ├── utils/           Shared hooks and helpers (spend and usage formatting, decimal input, browser preferences)
-└── theme.ts         Light / dark / funky / Atelier / Atelier Dark / system theme handling
+└── theme.ts         Light / dark / funky / system theme handling
 ```
 
 ## Making a change
@@ -43,7 +43,7 @@ src/
 Tandem One is built for phones first, so please check every visible change:
 
 - **On a phone-sized screen.** Your browser's device toolbar is fine. The page should work without zooming or scrolling sideways, and still look right on a wide screen.
-- **In every theme:** light, dark, funky, Atelier and Atelier Dark. The Atelier themes restyle a lot (fonts, square corners, a colour per navigation section), so they're where layouts most often break.
+- **In every theme:** light, dark and funky. All three restyle the base components (fonts, square corners and a colour per navigation section), so check both phone and desktop layouts.
 - **As an admin and as a regular user**, if the change touches anything that depends on admin rights or other access.
 
 If your change needs a newer SynapseAPI version than the README lists, say so in the pull request and update the README.

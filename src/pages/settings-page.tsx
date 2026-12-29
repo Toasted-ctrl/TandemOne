@@ -8,8 +8,6 @@ const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
     { value: "light", label: "Light" },
     { value: "dark", label: "Dark" },
     { value: "funky", label: "Funky" },
-    { value: "atelier", label: "Atelier" },
-    { value: "atelier-dark", label: "Atelier Dark" },
     { value: "system", label: "System" },
 ]
 

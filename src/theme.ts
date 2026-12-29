@@ -1,38 +1,44 @@
 import { useState } from "react"
 
-const STYLED_THEMES = ["funky", "atelier", "atelier-dark"] as const
+const THEMES = ["light", "dark", "funky"] as const
 
-export type BaseThemePreference = "light" | "dark"
-export type StyledTheme = (typeof STYLED_THEMES)[number]
-export type ThemePreference = BaseThemePreference | StyledTheme | "system"
+export type Theme = (typeof THEMES)[number]
+export type ThemePreference = Theme | "system"
 
 const STORAGE_KEY = "theme"
-const THEME_COLORS: Record<BaseThemePreference | StyledTheme, string> = {
-    light: "#f6f5f2",
-    dark: "#0a0a0b",
-    funky: "#12052a",
-    atelier: "#f1f1fb",
-    "atelier-dark": "#171825",
+const THEME_COLORS: Record<Theme, string> = {
+    light: "#f1f1fb",
+    dark: "#171825",
+    funky: "#e8f6ee",
+}
+const LEGACY_THEMES: Record<string, Theme> = {
+    atelier: "light",
+    "atelier-dark": "dark",
 }
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)")
 
 export function getThemePreference(): ThemePreference {
     const stored = localStorage.getItem(STORAGE_KEY)
-    if (stored === "light" || stored === "dark") return stored
-    return STYLED_THEMES.find((theme) => theme === stored) ?? "system"
+    if (!stored) return "system"
+    if (stored === "system") return stored
+
+    const theme = THEMES.find((theme) => theme === stored) ?? LEGACY_THEMES[stored]
+    if (!theme) return "system"
+
+    // Keep the renamed Atelier preferences when the app loads.
+    if (theme !== stored) localStorage.setItem(STORAGE_KEY, theme)
+    return theme
 }
 
 // Mirrors the inline script in index.html, which runs before first paint.
-// Styled themes also set `.dark` to pick up the `dark:` variants.
+// Explicit themes also set `.dark` where needed to pick up the `dark:` variants.
 function applyTheme(preference: ThemePreference) {
-    const styled = STYLED_THEMES.find((theme) => theme === preference)
-    const dark = styled
-        ? styled === "funky" || styled === "atelier-dark"
-        : preference === "dark" || (preference === "system" && darkQuery.matches)
-    document.documentElement.classList.toggle("dark", dark)
-    for (const theme of STYLED_THEMES) document.documentElement.classList.toggle(theme, theme === styled)
-    document.querySelector('meta[name="theme-color"]')
-        ?.setAttribute("content", styled ? THEME_COLORS[styled] : dark ? THEME_COLORS.dark : THEME_COLORS.light)
+    const theme = preference === "funky"
+        ? "funky"
+        : preference === "dark" || (preference === "system" && darkQuery.matches) ? "dark" : "light"
+    document.documentElement.classList.toggle("dark", theme === "dark")
+    for (const name of THEMES) document.documentElement.classList.toggle(name, name === theme)
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLORS[theme])
 }
 
 // Follow OS changes app-wide while the preference is "system"
