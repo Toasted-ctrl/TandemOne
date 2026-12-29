@@ -374,6 +374,7 @@ export function ChatPage() {
                 parameters={parameters}
                 onParametersChange={setParameters}
                 samplingSupport={samplingSupport}
+                canTranscribe={user?.has_transcription_access ?? false}
             />
         </div>
     )

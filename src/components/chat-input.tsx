@@ -3,6 +3,7 @@ import { ChatAgentSelector } from "./chat-agent-selector"
 import type { ChatMode } from "./chat-mode-toggle"
 import { ChatModelSelector } from "./chat-model-selector"
 import { ChatToolbar } from "./chat-toolbar"
+import { TranscribeButton } from "./transcribe-button"
 import type { AgentSummary } from "../services/get-agents"
 import type { ProvidersOffering } from "../services/get-models"
 import type { Mcp } from "../services/get-mcps"
@@ -41,6 +42,8 @@ type ChatInputProps = {
     parameters: ModelParameters
     onParametersChange: (parameters: ModelParameters) => void
     samplingSupport: ModelSamplingSupport | null
+    // Shows the record button; the API refuses transcription to everyone else
+    canTranscribe: boolean
 }
 
 export function ChatInput({
@@ -73,6 +76,7 @@ export function ChatInput({
     parameters,
     onParametersChange,
     samplingSupport,
+    canTranscribe,
 }: ChatInputProps) {
     const textareaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -93,6 +97,18 @@ export function ChatInput({
         // Dismiss the on-screen keyboard on touch devices; keep focus on desktop
         if (window.matchMedia("(pointer: coarse)").matches) {
             textareaRef.current?.blur()
+        }
+    }
+
+    // Adds the transcript after whatever is already typed, so speech and typing can be mixed
+    function handleTranscript(text: string) {
+        const transcript = text.trim()
+        if (!transcript) return
+        const typed = input.trimEnd()
+        onInputChange(typed ? `${typed} ${transcript}` : transcript)
+        // Focusing on touch devices would pop up the keyboard over the text just added
+        if (!window.matchMedia("(pointer: coarse)").matches) {
+            textareaRef.current?.focus()
         }
     }
 
@@ -159,24 +175,27 @@ export function ChatInput({
                                 </div>
                             )}
                         </div>
-                        <button
-                            onClick={handleSend}
-                            disabled={!canSend}
-                            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-flame text-ui-950 shadow-md shadow-brand-500/20 transition-all hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
-                        >
-                            <svg
-                                width="18"
-                                height="18"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
+                        <div className="flex shrink-0 items-center gap-1.5">
+                            {canTranscribe && <TranscribeButton onTranscript={handleTranscript} />}
+                            <button
+                                onClick={handleSend}
+                                disabled={!canSend}
+                                className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-flame text-ui-950 shadow-md shadow-brand-500/20 transition-all hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
                             >
-                                <path d="M5 12h14M12 5l7 7-7 7" />
-                            </svg>
-                        </button>
+                                <svg
+                                    width="18"
+                                    height="18"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.5"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

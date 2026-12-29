@@ -325,10 +325,14 @@
 }
 
 /* Small, deliberate families of colour; text and buttons retain accessible contrast. */
-:root.atelier nav > div:nth-child(2) > div:nth-child(1) a { color: #416c23; }
-:root.atelier nav > div:nth-child(2) > div:nth-child(2) a { color: #a52b61; }
-:root.atelier nav > div:nth-child(2) > div:nth-child(3) a { color: #994b19; }
-:root.atelier nav > div:nth-child(3) a { color: #146d7a; }
+/* The navbar's accent colours, one per group of links. The recording sound bars cycle
+   through them too (see src/components/recording-overlay.tsx); themes without them use the brand colour. */
+:root.atelier { --nav-accent-1: #416c23; --nav-accent-2: #a52b61; --nav-accent-3: #994b19; --nav-accent-4: #146d7a; }
+:root.atelier-dark { --nav-accent-1: #b5dc89; --nav-accent-2: #f599c6; --nav-accent-3: #efba83; --nav-accent-4: #98dce7; }
+:root.atelier nav > div:nth-child(2) > div:nth-child(1) a { color: var(--nav-accent-1); }
+:root.atelier nav > div:nth-child(2) > div:nth-child(2) a { color: var(--nav-accent-2); }
+:root.atelier nav > div:nth-child(2) > div:nth-child(3) a { color: var(--nav-accent-3); }
+:root.atelier nav > div:nth-child(3) a { color: var(--nav-accent-4); }
 :root.atelier nav > div:nth-child(2) > div:nth-child(1) a[aria-current="page"] { background-color: #e5f0c9; box-shadow: inset 3px 0 0 #5d8f22; }
 :root.atelier nav > div:nth-child(2) > div:nth-child(2) a[aria-current="page"] { background-color: #f9e1f0; box-shadow: inset 3px 0 0 #c23b91; }
 :root.atelier nav > div:nth-child(2) > div:nth-child(3) a[aria-current="page"] { background-color: #ffebd3; box-shadow: inset 3px 0 0 #c66a21; }
@@ -336,10 +340,10 @@
 :root.atelier main ul > li:nth-child(odd) > div:first-child { color: #146d7a; background-color: #d9f0f2; }
 :root.atelier main ul > li:nth-child(even) > div:first-child { color: #994b19; background-color: #ffebd3; }
 
-:root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(1) a) { color: #b5dc89; }
-:root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(2) a) { color: #f599c6; }
-:root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(3) a) { color: #efba83; }
-:root.atelier-dark :is(nav > div:nth-child(3) a) { color: #98dce7; }
+:root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(1) a) { color: var(--nav-accent-1); }
+:root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(2) a) { color: var(--nav-accent-2); }
+:root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(3) a) { color: var(--nav-accent-3); }
+:root.atelier-dark :is(nav > div:nth-child(3) a) { color: var(--nav-accent-4); }
 :root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(1) a[aria-current="page"]) { background-color: #2d402c; box-shadow: inset 3px 0 0 #8eb95f; }
 :root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(2) a[aria-current="page"]) { background-color: #48263f; box-shadow: inset 3px 0 0 #e886bd; }
 :root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(3) a[aria-current="page"]) { background-color: #483625; box-shadow: inset 3px 0 0 #e3a66a; }
@@ -407,6 +411,11 @@ body {
 @keyframes shimmer {
     from { background-position: 100% 0; }
     to { background-position: -100% 0; }
+}
+
+/* The recording overlay (see src/components/recording-overlay.tsx) */
+@keyframes overlay-in {
+    from { opacity: 0; }
 }
 
 @keyframes phrase-in {
