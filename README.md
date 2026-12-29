@@ -12,37 +12,56 @@ Mobile browsers are the primary target: every page is designed to work well on a
 - **Decisions** — pick one of your decision agents on its own page and fill in the state it asks for. The inputs follow the agent's state definition, so the state always has the shape the agent expects.
 - **Tool use** — MCP tools, web search, and search over your own files, memories and skills. MCP servers are available once an admin has given you access to them. Tool calls and their results are shown inline in the conversation and can be expanded to see the details.
 - **Web search** — opt-in per conversation; off by default and clearly highlighted when enabled.
+- **Voice input** — users with transcription access get a microphone button in the chat input. Hold it to speak and let go to have the recording transcribed; the text is added after whatever is already typed, so it can be checked and edited before sending. Sliding away from the button before letting go, or pressing Escape, discards the recording, and a recording stops by itself after five minutes. Recordings are sent to OpenAI for transcription, as the Privacy Policy explains.
 - **My documents** — upload files (PDF, DOCX, TXT, MD, CSV) or save text memories to a personal vector store for retrieval.
 - **Skills** — write reusable instructions for your models and agents. Skill descriptions are indexed so they can be discovered through vector search, and instructions can be edited in place.
-- **Manage (admins only)** — admins get an extra Manage section in the navigation, with five pages:
+- **Navigation** — a menu opened from the top left groups the pages into Inference (Chat and Decisions) and Build (Playground and My Documents), with Settings and the app and API versions at the bottom. Admins also see Manage and Monitor. In the Atelier themes each section has its own colour.
+- **Manage and Monitor (admins only)** — admins get two extra sections in the navigation. Manage, for changing things, has five pages:
   - **Models** — choose which models users can pick, in two tabs: Chat completion (for chat and chat agents) and System One (for decision agents). Admins add a model to a provider with its model ID (exactly as the provider expects it) and a human-friendly name, which is what users see, plus its pricing: the price per million input, cache read and output tokens, in USD or EUR. Spend is calculated from these prices. Ollama models aren't priced, so their pricing fields are hidden and their usage costs nothing. Each model shows its prices in the list, or a warning if none are set. Each model has a switch to disable it without removing it (asking for confirmation first, so it can't be flipped by accident), and an edit button that opens a panel to rename it, move it to the other expertise, change its pricing, or delete it after a confirmation. Pick a provider at the top to see and add its models; they're listed alphabetically by name. Disabled providers are marked in the picker, with a note that their models aren't available. As in the Playground, the add panel starts collapsed on small screens.
   - **Providers** — list the configured providers with their base URL and hosting. Admins add a provider (name, base URL, connection type, internal or external, API key required or not, and an optional MAC address). Each provider has a switch to disable it without removing it, which makes all of its models unavailable until it's enabled again; it asks for confirmation first. An edit button opens a panel with the connection type and API key requirement, and lets admins change the base URL, switch OpenAI-compatible providers between the Chat Completions and Responses APIs, or delete the provider after a confirmation. The other fields can't be changed once a provider is added.
   - **API Keys** — set the API key for each provider that needs one. Keys are shared by all users and stored encrypted, so users no longer bring their own. Each provider shows whether it has a key, with the first characters and the expiry date of a configured key. A key is added with an expiry of 30, 90, 180 or 365 days. A configured key has an edit button that opens a panel to rotate it to a new key, which takes over at once, or to deactivate it after a confirmation, so the provider can't be used until a new key is added.
-  - **User Spend** — see what's being spent and set each user's monthly spend limit. A card at the top shows the total spend across all users for this or last calendar month (UTC), with the number of tokens used and a breakdown by model: each model's spend, its share of the total, and its input, cache read and output tokens. Below it, look a user up by email address to see their accounts, one for each client they sign in through. Each account is listed with its client name, user ID (shortened on small screens) and a colour-coded client type: web app, CLI or service account. Each account has its own limit: open it to see what it has spent this month (and how much of its limit that is), with the same breakdown by model, and its current limit. Then enter an amount in USD and choose whether the limit is enforced. Users without a configured limit can't spend at all, and a $0 limit has the same effect.
   - **Tools** — list the MCP servers available to agents, alphabetically with their URL, and add new ones (name, transport and URL). Each server has a switch to disable it without removing it (disabled servers are hidden from users and skipped by agents that use them), and an edit button that opens a panel to change its name, transport or URL, or delete it after a confirmation. Streamable HTTP servers are added by their base URL, without `/mcp` at the end. An access button opens a panel listing the users who may use the server, where an admin can revoke access or find a user by email and grant access to each of their accounts (one per client). Admins can use every server and aren't listed.
+  - **User Privileges** — change what each user may do. Look a user up by email address to see their accounts, one for each client they sign in through. Each account is listed with its client name, user ID (shortened on small screens) and a colour-coded client type: web app, CLI or service account. Each account has its own settings: open it to set its monthly spend limit. It shows what the account has spent this month (and how much of its limit that is) and its current limit; enter an amount in USD and choose whether the limit is enforced. Users without a configured limit can't spend at all, and a $0 limit has the same effect. A link opens the same account on the Spend page.
 
-  The section is hidden from other users, and the API checks admin rights itself.
-- **Settings** — view your account details, check your usage, and pick a light, dark, funky, Atelier, Atelier Dark or system theme. Usage statistics shows what you've spent this calendar month (UTC), how many tokens you've used (broken down into input, cache read and output), and whether you have a monthly spend limit. With a limit, you also see how much of it you've used and how much is left. If your limit is $0, the page tells you that spending is disabled and to contact your Administrator.
+  Monitor, for looking without changing anything, has one page:
+  - **Spend** — see what's being spent. A switch at the top picks this or last calendar month (UTC) for the whole page. A card shows the total spend across all users for that month, with the number of tokens used and a breakdown by model: each model's spend, its share of the total, and its input, cache read and output tokens. Below it, look a user up by email address and open one of their accounts to see what it spent that month, with the same breakdown by model, and its current limit. Switching months updates the total and the open account together. A link opens the same account on the User Privileges page to change the limit.
+
+  Both sections are hidden from other users, and the API checks admin rights itself.
+- **Settings** — pick a light, dark, funky, Atelier, Atelier Dark or system theme, and open two pages:
+  - **Personal** — your name and user ID, with a button to copy the ID (others need it to share an agent with you). Under Access it shows whether you may use audio transcription; if not, ask an admin.
+  - **Usage statistics** — what you've spent this calendar month (UTC), how many tokens you've used (broken down into input, cache read and output), and whether you have a monthly spend limit. If you can transcribe, spend is split into tokens and transcription, and the page shows how much audio you've transcribed. With a limit, you also see how much of it you've used and how much is left. If your limit is $0, the page tells you that spending is disabled and to contact your Administrator.
 - **Google login** — authentication via Google OAuth.
 
 <table>
   <tr>
+    <th>Navigation</th>
     <th>Chat with an agent</th>
-    <th>Chat with tools</th>
-    <th>Agent playground</th>
-  </tr>
-  <tr>
-    <td><img src="images/CHAT_AGENT_ONGOING.png" alt="Chat with an agent" width="250"></td>
-    <td><img src="images/CHAT_MODEL_TOOL_LIGHTMODE.png" alt="Chat with tools (light mode)" width="250"></td>
-    <td><img src="images/PLAYGROUND_CREATE.png" alt="Agent playground" width="250"></td>
-  </tr>
-  <tr>
     <th>Switching providers mid-chat</th>
+  </tr>
+  <tr>
+    <td><img src="images/NAVBAR.png" alt="The navigation menu with the Inference, Build, Manage and Monitor sections, and Settings and the app and API versions at the bottom" width="250"></td>
+    <td><img src="images/CHAT_AGENT_NEW.png" alt="A new chat with an agent, which greets the user and says what it can help with" width="250"></td>
+    <td><img src="images/CHAT_MODEL_PERSISTENCE.png" alt="A chat that switches between models of three providers, each reply labelled with its model and provider, and the last model still recalling the first message" width="250"></td>
+  </tr>
+  <tr>
+    <th>Running a decision</th>
+    <th>Settings and themes</th>
     <th>Usage statistics</th>
   </tr>
   <tr>
-    <td><img src="images/CHAT_MODEL_PERSISTENCE.png" alt="A chat that switches between models of three providers, each reply labelled with its model and provider, and the last model still recalling the first message" width="250"></td>
-    <td><img src="images/SETTINGS_USAGE.png" alt="Usage statistics showing this month's spend with no spend limit, and tokens used broken down into input, cache read and output" width="250"></td>
+    <td><img src="images/DECISION_AGENT_RESULT.png" alt="A decision agent run on a state, with the answer to its question" width="250"></td>
+    <td><img src="images/SETTINGS.png" alt="Settings in the Atelier Dark theme, with links to Personal and Usage statistics and the theme picker" width="250"></td>
+    <td><img src="images/SETTINGS_USAGE.png" alt="Usage statistics showing this month's spend split into tokens and transcription, tokens used broken down into input, cache read and output, and the audio transcribed" width="250"></td>
+  </tr>
+  <tr>
+    <th>User privileges (admin)</th>
+    <th>Spend (admin)</th>
+    <th>Models (admin)</th>
+  </tr>
+  <tr>
+    <td><img src="images/ADMIN_USER_PRIVILEGES_SET.png" alt="The User Privileges page listing a user's accounts, with one opened to show its spend this month and its spend limit" width="250"></td>
+    <td><img src="images/ADMIN_MONITOR_SPEND_USER.png" alt="The Spend page with the total spend across all users, and one account's spend this month below it" width="250"></td>
+    <td><img src="images/ADMIN_MODELS_EDIT.png" alt="The Models page in the Atelier Dark theme, with a model opened to change its name, expertise and pricing" width="250"></td>
   </tr>
 </table>
 
@@ -127,7 +146,7 @@ REGISTRY=your-registry.example.com:5000 ./build.sh minor    # or: major
 src/
 ├── components/      UI components (chat window and toolbar, selectors, agent, skill and MCP forms, dialogs)
 ├── features/auth/   Google OAuth login
-├── pages/           Route pages (chat, decisions, login, manage, my documents, playground, settings, privacy, terms)
+├── pages/           Route pages (chat, decisions, login, manage, monitor, my documents, playground, settings, privacy, terms)
 ├── services/        API clients, one per endpoint (streaming chat over Open Responses, agents, skills, documents, providers, user, admin)
 └── theme.ts         Light / dark / funky / Atelier / Atelier Dark / system theme handling
 ```
