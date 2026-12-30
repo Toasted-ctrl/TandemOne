@@ -7,7 +7,7 @@ import { getUser, type User } from "../services/get-user"
 function AccessBadge({ granted }: { granted: boolean }) {
     const { label, className } = granted
         ? { label: "Enabled", className: "bg-emerald-500/15 text-emerald-400" }
-        : { label: "Not enabled", className: "bg-ui-800 text-ui-400" }
+        : { label: "Disabled", className: "bg-ui-800 text-ui-400" }
     return (
         <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${className}`}>
             {label}

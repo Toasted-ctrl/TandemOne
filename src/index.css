@@ -1,5 +1,5 @@
 @import "tailwindcss";
-/* Self-hosted fonts for the Atelier theme; browsers only download them when it is active */
+/* Self-hosted fonts for the editorial themes; browsers only download them when one is active */
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 @plugin "@tailwindcss/typography";
@@ -54,134 +54,7 @@
     --radius-2xl: 0.75rem;
 }
 
-:root {
-    color-scheme: light;
-
-    --ui-50: #0c0c0e;
-    --ui-100: #18181c;
-    --ui-200: #26262c;
-    --ui-300: #3a3a42;
-    --ui-400: #5c5c66;
-    --ui-500: #85858f;
-    --ui-600: #c4c3bf;
-    --ui-700: #e0dfdb;
-    --ui-800: #efeeeb;
-    --ui-900: #ffffff;
-    --ui-950: #f6f5f2;
-
-    --brand-100: #7a2c06;
-    --brand-200: #9a3708;
-    --brand-300: #c2470a;
-    --brand-400: #e8590c;
-    --brand-500: #f76a0f;
-    --brand-600: #ff6a1a;
-
-    --grid-line: rgb(0 0 0 / 0.015);
-
-    /* Status colours tuned for a light background */
-    --color-red-300: #b91c1c;
-    --color-red-400: #dc2626;
-    --color-red-500: #ef4444;
-    --color-red-800: #fca5a5;
-    --color-red-900: #fee2e2;
-    --color-red-950: #fef2f2;
-    --color-green-300: #15803d;
-    --color-green-400: #16a34a;
-    --color-green-800: #86efac;
-    --color-green-900: #dcfce7;
-    --color-green-950: #f0fdf4;
-    --color-emerald-400: #059669;
-    --color-sky-300: #0369a1;
-    --color-sky-400: #0284c7;
-    --color-indigo-400: #4f46e5;
-    --color-violet-300: #6d28d9;
-    --color-teal-300: #0f766e;
-    --color-amber-300: #92400e;
-    --color-amber-400: #b45309;
-    --color-amber-800: #fcd34d;
-    --color-amber-950: #fffbeb;
-}
-
-:root.dark {
-    color-scheme: dark;
-
-    --ui-50: #ffffff;
-    --ui-100: #f3f3f5;
-    --ui-200: #e4e4e8;
-    --ui-300: #c9c9d0;
-    --ui-400: #9d9da8;
-    --ui-500: #73737e;
-    --ui-600: #4a4a53;
-    --ui-700: #2e2e35;
-    --ui-800: #202025;
-    --ui-900: #151518;
-    --ui-950: #0a0a0b;
-
-    --brand-100: #ffe6d3;
-    --brand-200: #ffcb9f;
-    --brand-300: #ffa95c;
-    --brand-400: #ff922e;
-    --brand-500: #ff7a1a;
-    --brand-600: #f2620c;
-
-    --grid-line: rgb(255 255 255 / 0.015);
-
-    /* Restore Tailwind's defaults for the dark theme */
-    --color-red-300: oklch(80.8% 0.114 19.571);
-    --color-red-400: oklch(70.4% 0.191 22.216);
-    --color-red-500: oklch(63.7% 0.237 25.331);
-    --color-red-800: oklch(44.4% 0.177 26.899);
-    --color-red-900: oklch(39.6% 0.141 25.723);
-    --color-red-950: oklch(25.8% 0.092 26.042);
-    --color-green-300: oklch(87.1% 0.15 154.449);
-    --color-green-400: oklch(79.2% 0.209 151.711);
-    --color-green-800: oklch(44.8% 0.119 151.328);
-    --color-green-900: oklch(39.3% 0.095 152.535);
-    --color-green-950: oklch(26.6% 0.065 152.934);
-    --color-emerald-400: oklch(76.5% 0.177 163.223);
-    --color-sky-300: oklch(82.8% 0.111 230.318);
-    --color-sky-400: oklch(74.6% 0.16 232.661);
-    --color-indigo-400: oklch(67.3% 0.182 276.935);
-    --color-violet-300: oklch(81.1% 0.111 293.571);
-    --color-teal-300: oklch(85.5% 0.138 181.071);
-    --color-amber-300: oklch(87.9% 0.169 91.605);
-    --color-amber-400: oklch(82.8% 0.189 84.429);
-    --color-amber-800: oklch(47.3% 0.137 46.201);
-    --color-amber-950: oklch(27.9% 0.077 45.635);
-}
-
-/* Funky: a retro synthwave take on dark mode (deep violet, hot pink, electric cyan) */
-:root.funky {
-    --ui-50: #ffffff;
-    --ui-100: #f7efff;
-    --ui-200: #ecdcff;
-    --ui-300: #d4bdf5;
-    --ui-400: #ab8fd6;
-    --ui-500: #8066b0;
-    --ui-600: #56418a;
-    --ui-700: #3a2668;
-    --ui-800: #2a1752;
-    --ui-900: #1d0c3d;
-    --ui-950: #12052a;
-
-    --brand-100: #ffe0f4;
-    --brand-200: #ffb3e6;
-    --brand-300: #ff80d5;
-    --brand-400: #ff4fc4;
-    --brand-500: #ff2db4;
-    --brand-600: #e0129a;
-
-    --color-flame-from: #ff2db4;
-    --color-flame-to: #22e4ff;
-
-    --grid-line: rgb(34 228 255 / 0.04);
-}
-
-/*
- * Atelier: a playful, colourful take on the editorial theme.
- * Periwinkle paper, fruit-sweet accents and confident ink; the other themes are unchanged.
- */
-:root.atelier {
+:root.light {
     color-scheme: light;
 
     --ui-50: #29223d;
@@ -232,13 +105,30 @@
     --color-amber-400: #a55316;
     --color-amber-800: #f0c788;
     --color-amber-950: #fff0cf;
+
+    --nav-accent-1: #416c23;
+    --nav-accent-2: #a52b61;
+    --nav-accent-3: #994b19;
+    --nav-accent-4: #146d7a;
+    --nav-accent-5: #6b43c4;
+    --nav-active-1: #e5f0c9;
+    --nav-active-2: #f9e1f0;
+    --nav-active-3: #ffebd3;
+    --nav-active-4: #d9f0f2;
+    --nav-active-5: #ece4fb;
+    --nav-border-1: #5d8f22;
+    --nav-border-2: #c23b91;
+    --nav-border-3: #c66a21;
+    --nav-border-4: #167b8a;
+    --nav-border-5: #7d4fd0;
+    --list-accent-odd: #146d7a;
+    --list-accent-even: #994b19;
+    --list-bg-odd: #d9f0f2;
+    --list-bg-even: #ffebd3;
 }
 
-/*
- * Atelier Dark keeps the editorial geometry and fruit-sweet accents, on
- * midnight-periwinkle paper rather than a neutral black canvas.
- */
-:root.atelier-dark {
+/* Dark: the former Atelier Dark palette, on midnight-periwinkle paper. */
+:root.dark {
     color-scheme: dark;
 
     --ui-50: #f8f5ff;
@@ -263,27 +153,26 @@
     --color-flame-from: #f38b61;
     --color-flame-to: #e975b9;
 
-    --color-red-300: #ffa5bd;
-    --color-red-400: #f589a8;
-    --color-green-400: #a1d071;
-    --color-sky-400: #8ddbe7;
-
     --flame-fill-from: #cd94c0;
     --flame-fill-to: #dca07f;
 
     --grid-line: rgb(160 142 219 / 0.10);
 
+    --color-red-300: #ffa5bd;
+    --color-red-400: #f589a8;
     --color-red-500: #e96a92;
     --color-red-800: #8e3656;
     --color-red-900: #6b2b44;
     --color-red-950: #4d2035;
     --color-green-300: #b5dc89;
+    --color-green-400: #a1d071;
     --color-green-800: #456b2f;
     --color-green-900: #344f29;
     --color-green-950: #273b25;
     --color-emerald-400: #72cece;
     --color-emerald-500: #72cece;
     --color-sky-300: #98dce7;
+    --color-sky-400: #8ddbe7;
     --color-indigo-400: #bda3f4;
     --color-indigo-500: #bda3f4;
     --color-violet-300: #d6a4f1;
@@ -292,67 +181,195 @@
     --color-amber-400: #e6aa6c;
     --color-amber-800: #81562c;
     --color-amber-950: #493723;
+
+    --nav-accent-1: #b5dc89;
+    --nav-accent-2: #f599c6;
+    --nav-accent-3: #efba83;
+    --nav-accent-4: #98dce7;
+    --nav-accent-5: #c9b5f5;
+    --nav-active-1: #2d402c;
+    --nav-active-2: #48263f;
+    --nav-active-3: #483625;
+    --nav-active-4: #263e46;
+    --nav-active-5: #352c4f;
+    --nav-border-1: #8eb95f;
+    --nav-border-2: #e886bd;
+    --nav-border-3: #e3a66a;
+    --nav-border-4: #82cfda;
+    --nav-border-5: #b195ec;
+    --list-accent-odd: #98dce7;
+    --list-accent-even: #efba83;
+    --list-bg-odd: #263e46;
+    --list-bg-even: #483625;
 }
 
-:root:is(.atelier, .atelier-dark) body {
+/*
+ * Funky: a mint candy-pop playground with pastel colour blocking, inky outlines
+ * and chunky offset shadows. It keeps the editorial typography and geometry.
+ */
+:root.funky {
+    color-scheme: light;
+
+    --ui-50: #302044;
+    --ui-100: #3b2850;
+    --ui-200: #49345d;
+    --ui-300: #59436c;
+    --ui-400: #665071;
+    --ui-500: #716078;
+    --ui-600: #a292b0;
+    --ui-700: #a58bb9;
+    --ui-800: #eadcf5;
+    --ui-900: #fffaff;
+    --ui-950: #e8f6ee;
+
+    --brand-100: #781447;
+    --brand-200: #971653;
+    --brand-300: #b71964;
+    --brand-400: #cf1c73;
+    --brand-500: #b71964;
+    --brand-600: #971653;
+
+    --color-flame-from: #ff8a3d;
+    --color-flame-to: #f02d91;
+
+    --flame-fill-from: #7438b5;
+    --flame-fill-to: #bd1769;
+
+    --grid-line: rgb(101 54 164 / 0.10);
+
+    --color-red-300: #b42350;
+    --color-red-400: #bd2857;
+    --color-red-500: #c92f61;
+    --color-red-800: #efa9bd;
+    --color-red-900: #f8d5e0;
+    --color-red-950: #fdeaf1;
+    --color-green-300: #2f6d28;
+    --color-green-400: #267331;
+    --color-green-800: #add49a;
+    --color-green-900: #dcf0ce;
+    --color-green-950: #edf8e7;
+    --color-emerald-400: #08766d;
+    --color-sky-300: #245d98;
+    --color-sky-400: #175f9e;
+    --color-indigo-400: #5141a5;
+    --color-violet-300: #7138a8;
+    --color-teal-300: #08766d;
+    --color-amber-300: #87470a;
+    --color-amber-400: #8f4d0b;
+    --color-amber-800: #ebc279;
+    --color-amber-950: #fff1d2;
+
+    --nav-accent-1: #356517;
+    --nav-accent-2: #a51f62;
+    --nav-accent-3: #94450d;
+    --nav-accent-4: #2455a5;
+    --nav-accent-5: #6536a4;
+    --nav-active-1: #dff0b9;
+    --nav-active-2: #f8d4e6;
+    --nav-active-3: #ffe0b8;
+    --nav-active-4: #d5e5fa;
+    --nav-active-5: #e8daf7;
+    --nav-border-1: #6b9d22;
+    --nav-border-2: #c32b77;
+    --nav-border-3: #c46116;
+    --nav-border-4: #3b72c5;
+    --nav-border-5: #8250c0;
+    --list-accent-odd: #2455a5;
+    --list-accent-even: #94450d;
+    --list-bg-odd: #d5e5fa;
+    --list-bg-even: #ffe0b8;
+}
+
+:root:is(.light, .dark, .funky) body {
     font-family: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     line-height: 1.6;
 }
 
-:root:is(.atelier, .atelier-dark) :is(h1, h2, h3, h4) {
+:root:is(.light, .dark, .funky) :is(h1, h2, h3, h4) {
     font-weight: 600;
     letter-spacing: -0.035em;
 }
 
-:root:is(.atelier, .atelier-dark) :is(button, [role="button"], [role="radio"]),
-:root:is(.atelier, .atelier-dark) nav :is(p, a, .uppercase) {
+:root:is(.light, .dark, .funky) :is(button, [role="button"], [role="radio"]),
+:root:is(.light, .dark, .funky) nav :is(p, a, .uppercase) {
     font-family: "JetBrains Mono Variable", "SFMono-Regular", Consolas, monospace;
 }
 
-:root:is(.atelier, .atelier-dark) :focus-visible {
+:root:is(.light, .dark, .funky) :focus-visible {
     outline-color: var(--color-brand-400);
     outline-offset: 3px;
 }
 
-:root.atelier ::selection {
+:root:is(.light, .funky) ::selection {
     color: var(--ui-50);
     background-color: #f3badc;
 }
 
-:root.atelier-dark ::selection {
+:root.dark ::selection {
     color: var(--ui-950);
     background-color: #c4b6df;
 }
 
-/* Small, deliberate families of colour; text and buttons retain accessible contrast. */
-/* The navbar's accent colours, one per group of links. The recording sound bars cycle
-   through them too (see src/components/recording-overlay.tsx); themes without them use the brand colour. */
-:root.atelier { --nav-accent-1: #416c23; --nav-accent-2: #a52b61; --nav-accent-3: #994b19; --nav-accent-4: #146d7a; }
-:root.atelier-dark { --nav-accent-1: #b5dc89; --nav-accent-2: #f599c6; --nav-accent-3: #efba83; --nav-accent-4: #98dce7; }
-:root.atelier nav > div:nth-child(2) > div:nth-child(1) a { color: var(--nav-accent-1); }
-:root.atelier nav > div:nth-child(2) > div:nth-child(2) a { color: var(--nav-accent-2); }
-:root.atelier nav > div:nth-child(2) > div:nth-child(3) a { color: var(--nav-accent-3); }
-:root.atelier nav > div:nth-child(3) a { color: var(--nav-accent-4); }
-:root.atelier nav > div:nth-child(2) > div:nth-child(1) a[aria-current="page"] { background-color: #e5f0c9; box-shadow: inset 3px 0 0 #5d8f22; }
-:root.atelier nav > div:nth-child(2) > div:nth-child(2) a[aria-current="page"] { background-color: #f9e1f0; box-shadow: inset 3px 0 0 #c23b91; }
-:root.atelier nav > div:nth-child(2) > div:nth-child(3) a[aria-current="page"] { background-color: #ffebd3; box-shadow: inset 3px 0 0 #c66a21; }
-:root.atelier nav > div:nth-child(3) a[aria-current="page"] { background-color: #d9f0f2; box-shadow: inset 3px 0 0 #167b8a; }
-:root.atelier main ul > li:nth-child(odd) > div:first-child { color: #146d7a; background-color: #d9f0f2; }
-:root.atelier main ul > li:nth-child(even) > div:first-child { color: #994b19; background-color: #ffebd3; }
-
-:root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(1) a) { color: var(--nav-accent-1); }
-:root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(2) a) { color: var(--nav-accent-2); }
-:root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(3) a) { color: var(--nav-accent-3); }
-:root.atelier-dark :is(nav > div:nth-child(3) a) { color: var(--nav-accent-4); }
-:root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(1) a[aria-current="page"]) { background-color: #2d402c; box-shadow: inset 3px 0 0 #8eb95f; }
-:root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(2) a[aria-current="page"]) { background-color: #48263f; box-shadow: inset 3px 0 0 #e886bd; }
-:root.atelier-dark :is(nav > div:nth-child(2) > div:nth-child(3) a[aria-current="page"]) { background-color: #483625; box-shadow: inset 3px 0 0 #e3a66a; }
-:root.atelier-dark :is(nav > div:nth-child(3) a[aria-current="page"]) { background-color: #263e46; box-shadow: inset 3px 0 0 #82cfda; }
-:root.atelier-dark :is(main ul > li:nth-child(odd) > div:first-child) { color: #98dce7; background-color: #263e46; }
-:root.atelier-dark :is(main ul > li:nth-child(even) > div:first-child) { color: #efba83; background-color: #483625; }
+/* Small, deliberate families of colour; text and buttons retain accessible contrast.
+   The recording sound bars cycle through the navbar accents too (see
+   src/components/recording-overlay.tsx). */
+:root:is(.light, .dark, .funky) nav > div:nth-child(2) > div:nth-child(1) a { color: var(--nav-accent-1); }
+:root:is(.light, .dark, .funky) nav > div:nth-child(2) > div:nth-child(2) a { color: var(--nav-accent-2); }
+:root:is(.light, .dark, .funky) nav > div:nth-child(2) > div:nth-child(3) a { color: var(--nav-accent-3); }
+:root:is(.light, .dark, .funky) nav > div:nth-child(2) > div:nth-child(4) a { color: var(--nav-accent-5); }
+:root:is(.light, .dark, .funky) nav > div:nth-child(3) a { color: var(--nav-accent-4); }
+:root:is(.light, .dark, .funky) nav > div:nth-child(2) > div:nth-child(1) a[aria-current="page"] { background-color: var(--nav-active-1); box-shadow: inset 3px 0 0 var(--nav-border-1); }
+:root:is(.light, .dark, .funky) nav > div:nth-child(2) > div:nth-child(2) a[aria-current="page"] { background-color: var(--nav-active-2); box-shadow: inset 3px 0 0 var(--nav-border-2); }
+:root:is(.light, .dark, .funky) nav > div:nth-child(2) > div:nth-child(3) a[aria-current="page"] { background-color: var(--nav-active-3); box-shadow: inset 3px 0 0 var(--nav-border-3); }
+:root:is(.light, .dark, .funky) nav > div:nth-child(2) > div:nth-child(4) a[aria-current="page"] { background-color: var(--nav-active-5); box-shadow: inset 3px 0 0 var(--nav-border-5); }
+:root:is(.light, .dark, .funky) nav > div:nth-child(3) a[aria-current="page"] { background-color: var(--nav-active-4); box-shadow: inset 3px 0 0 var(--nav-border-4); }
+:root:is(.light, .dark, .funky) main ul > li:nth-child(odd) > div:first-child { color: var(--list-accent-odd); background-color: var(--list-bg-odd); }
+:root:is(.light, .dark, .funky) main ul > li:nth-child(even) > div:first-child { color: var(--list-accent-even); background-color: var(--list-bg-even); }
 
 body {
     @apply bg-ui-950 text-ui-200 antialiased;
+}
+
+/* Funky keeps the mint canvas, but adds the colour blocking and chunky outlines
+   that make it feel like a separate theme rather than a recoloured Light. */
+:root.funky body {
+    background-image:
+        radial-gradient(circle at 8% 4%, rgb(255 194 218 / 0.65), transparent 32rem),
+        radial-gradient(circle at 96% 24%, rgb(255 220 151 / 0.55), transparent 30rem),
+        radial-gradient(circle at 50% 100%, rgb(195 177 246 / 0.45), transparent 36rem);
+    background-attachment: fixed;
+}
+
+:root.funky :is(.border-ui-700, .border-ui-800) {
+    border-color: #6e4b80;
+}
+
+:root.funky :is(.bg-ui-900, .bg-ui-900\/90) {
+    border-width: 2px;
+    box-shadow: 5px 5px 0 #c5a4e5;
+}
+
+:root.funky :is(.bg-ui-800, .bg-ui-800\/40, .bg-ui-800\/60) {
+    background-color: #f0e2f8;
+}
+
+:root.funky .bg-flame {
+    color: #ffffff;
+    border: 2px solid #54235f;
+    box-shadow: 3px 3px 0 #f5a3c9;
+}
+
+:root.funky :is(button, [role="button"], [role="radio"]):not(.bg-flame) {
+    border-color: #8b68a0;
+}
+
+:root.funky :is(h1, h2) {
+    color: #432052;
+}
+
+:root.funky ::selection {
+    color: #302044;
+    background-color: #ffb6d8;
 }
 
 /* No rubber-band bounce or pull-to-refresh on the page itself: on phones it drags the
@@ -362,24 +379,24 @@ body {
     overscroll-behavior: none;
 }
 
-:root:is(.atelier, .atelier-dark) :is([class*="shadow-"], [class*="shadow\/"]) {
+:root:is(.light, .dark, .funky) :is([class*="shadow-"], [class*="shadow\/"]) {
     --tw-shadow: 0 0 #0000;
     --tw-box-shadow: 0 0 #0000;
 }
 
-:root:is(.atelier, .atelier-dark) :is([class*="rounded-"], [rounded]) {
+:root:is(.light, .dark, .funky) :is([class*="rounded-"], [rounded]) {
     border-radius: 0;
 }
 
-:root:is(.atelier, .atelier-dark) :is(button, [role="button"], [role="radio"]) {
+:root:is(.light, .dark, .funky) :is(button, [role="button"], [role="radio"]) {
     font-weight: 500;
 }
 
-:root:is(.atelier, .atelier-dark) :is(nav, [role="radiogroup"]) :is(p, a, .uppercase) {
+:root:is(.light, .dark, .funky) :is(nav, [role="radiogroup"]) :is(p, a, .uppercase) {
     letter-spacing: 0.06em;
 }
 
-:root:is(.atelier, .atelier-dark) :is(.border-b, .border-t, .border-r, .border-l) {
+:root:is(.light, .dark, .funky) :is(.border-b, .border-t, .border-r, .border-l) {
     border-color: var(--color-ui-700);
 }
 

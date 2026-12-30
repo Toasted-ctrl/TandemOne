@@ -7,7 +7,7 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="Tandem One" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="theme-color" content="#171825" />
     <!-- Optional, shown on the legal pages (see src/utils/site-info.ts) -->
     <meta name="project-name" content="%VITE_PROJECT_NAME%" />
     <meta name="operator-name" content="%VITE_OPERATOR_NAME%" />
@@ -17,11 +17,14 @@
       // Apply the saved theme before first paint to avoid a light/dark flash (see src/theme.ts)
       (function () {
         var t = localStorage.getItem('theme')
-        var styled = { funky: '#12052a', atelier: '#f1f1fb', 'atelier-dark': '#171825' }[t]
-        var dark = styled === '#12052a' || styled === '#171825' || t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)
-        if (dark) document.documentElement.classList.add('dark')
-        if (styled) document.documentElement.classList.add(t)
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', styled || (dark ? '#0a0a0b' : '#f6f5f2'))
+        if (t === 'atelier') t = 'light'
+        if (t === 'atelier-dark') t = 'dark'
+        if (t !== localStorage.getItem('theme')) localStorage.setItem('theme', t)
+        var colors = { light: '#f1f1fb', dark: '#171825', funky: '#e8f6ee' }
+        var theme = colors[t] ? t : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        if (theme === 'dark') document.documentElement.classList.add('dark')
+        document.documentElement.classList.add(theme)
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', colors[theme])
       })()
     </script>
   </head>

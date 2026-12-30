@@ -33,7 +33,7 @@ const sections: LegalSection[] = [
     },
     {
         title: "7. Cookies and local storage",
-        body: "We use a session cookie to keep you signed in. Your browser's local storage holds your theme preference (light, dark, funky, atelier, atelier-dark or system), the model and agent you last used (including their names), and display preferences such as whether enabled models and providers are sorted first. These settings stay in this browser and are not used for advertising or analytics. Like other browser storage, they are accessible to scripts running on the same site, so do not treat them as secrets. While the app is open, your browser may also temporarily store a version number so the app can update itself. We do not use advertising or third-party analytics cookies.",
+        body: "We use a session cookie to keep you signed in. Your browser's local storage holds your theme preference (light, dark, funky or system), the model and agent you last used (including their names), and display preferences such as whether enabled models and providers are sorted first. These settings stay in this browser and are not used for advertising or analytics. Like other browser storage, they are accessible to scripts running on the same site, so do not treat them as secrets. While the app is open, your browser may also temporarily store a version number so the app can update itself. We do not use advertising or third-party analytics cookies.",
     },
     {
         title: "8. Data retention and deletion",

@@ -15,7 +15,7 @@ const COLOR_CYCLE_MS = 1400
 
 // Theme variables holding the navbar's accent colours (see index.css). Themes without
 // them leave the bars in the brand colour.
-const ACCENT_VARIABLES = ["--nav-accent-1", "--nav-accent-2", "--nav-accent-3", "--nav-accent-4"]
+const ACCENT_VARIABLES = ["--nav-accent-1", "--nav-accent-2", "--nav-accent-3", "--nav-accent-4", "--nav-accent-5"]
 
 type Mode = "listening" | "cancelling" | "transcribing"
 type Rgb = [number, number, number]
