@@ -4,15 +4,12 @@ import { AccountSpend, LoadError } from '../components/account-spend'
 import { ActiveSwitch } from '../components/active-switch'
 import { AppHeader } from '../components/app-header'
 import { adminInputClassName, UserSearch } from '../components/user-search'
-import { addAdminUserSpendLimit, type AdminUserSpendLimit } from '../services/add-admin-user-spend-limit'
-import { getAdminTranscriptionAccess, type AdminTranscriptionAccess } from '../services/get-admin-transcription-access'
+import { getAdminUserPrivileges } from '../services/get-admin-user-privileges'
 import type { AdminUserSpendSummary } from '../services/get-admin-user-spend-summary'
 import type { AdminUser } from '../services/get-admin-users-by-email'
 import { getUser, isAdmin } from '../services/get-user'
 import type { UserSpendLimit } from '../services/get-user-spend'
-import { grantAdminTranscriptionAccess } from '../services/grant-admin-transcription-access'
-import { updateAdminTranscriptionAccess } from '../services/update-admin-transcription-access'
-import { updateAdminUserSpendLimit, type AdminUserSpendLimitUpdate } from '../services/update-admin-user-spend-limit'
+import { updateAdminUserPrivileges } from '../services/update-admin-user-privileges'
 import { normalizeDecimalInput } from '../utils/decimal-input'
 import { useAccountSpend } from '../utils/use-account-spend'
 import { describeSpendLimit } from '../utils/usage-format'
@@ -24,26 +21,6 @@ const USD_PATTERN = /^\d+(\.\d{1,2})?$/
 // down to cents so the value fits the input. Sub-cent amounts are kept as they are.
 function toInputAmount(value: string): string {
     return value.includes('.') ? value.replace(/(\.\d{2}\d*?)0+$/, '$1') : value
-}
-
-// Reading a limit can't tell whether one is stored (a missing limit reads as $0),
-// so try the update first and create the limit when the API says none exists yet.
-// Without an amount the update keeps the stored one, while a new limit starts at $0.
-async function saveSpendLimit(userId: string, amount: string | null, hasLimit: boolean): Promise<AdminUserSpendLimit> {
-    const update: AdminUserSpendLimitUpdate = amount === null
-        ? { has_limit: hasLimit }
-        : { spend_limit_usd: amount, has_limit: hasLimit }
-    const updated = await updateAdminUserSpendLimit(userId, update)
-    return updated ?? addAdminUserSpendLimit(userId, { spend_limit_usd: amount ?? '0', has_limit: hasLimit })
-}
-
-// Likewise, reading access can't tell whether a record is stored (a missing one reads
-// as no access), so update first and grant when the API says none exists yet. Granting
-// always turns access on, and without a record there is no access to turn off.
-async function saveTranscriptionAccess(userId: string, hasAccess: boolean): Promise<AdminTranscriptionAccess> {
-    const updated = await updateAdminTranscriptionAccess(userId, hasAccess)
-    if (updated) return updated
-    return hasAccess ? grantAdminTranscriptionAccess(userId) : { user_id: userId, has_access: false }
 }
 
 // What an admin may change per account. Each section saves on its own.
@@ -183,7 +160,11 @@ function SpendLimitForm({ user, summary, initialLimit }: SpendLimitFormProps) {
         setError(null)
         setJustSaved(false)
         try {
-            const result = await saveSpendLimit(user.user_id, trimmedLimit || null, hasLimit)
+            // Only the spend limit is sent, so the transcription section's setting is left
+            // alone. Without an amount the stored one is kept; a new limit starts at $0.
+            const { spend_limit: result } = await updateAdminUserPrivileges(user.user_id, {
+                spend_limit: trimmedLimit ? { spend_limit_usd: trimmedLimit, has_limit: hasLimit } : { has_limit: hasLimit },
+            })
             setCurrent(result)
             setLimitInput(toInputAmount(result.spend_limit_usd))
             setHasLimit(result.has_limit)
@@ -269,9 +250,9 @@ function TranscriptionAccessSection({ user }: { user: AdminUser }) {
 
     useEffect(() => {
         let cancelled = false
-        getAdminTranscriptionAccess(user.user_id)
-            .then(access => {
-                if (!cancelled) setCurrent(access.has_access)
+        getAdminUserPrivileges(user.user_id)
+            .then(privileges => {
+                if (!cancelled) setCurrent(privileges.transcription.has_access)
             })
             .catch(err => {
                 if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load transcription access')
@@ -308,8 +289,11 @@ function TranscriptionAccessSection({ user }: { user: AdminUser }) {
         setError(null)
         setJustSaved(false)
         try {
-            const result = await saveTranscriptionAccess(user.user_id, hasAccess)
-            setCurrent(result.has_access)
+            // Only transcription is sent, so the spend limit section's setting is left alone
+            const { transcription } = await updateAdminUserPrivileges(user.user_id, {
+                transcription: { has_access: hasAccess },
+            })
+            setCurrent(transcription.has_access)
             setJustSaved(true)
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Save failed')

@@ -7,7 +7,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-22%2B-5FA04E?logo=nodedotjs&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![nginx](https://img.shields.io/badge/nginx-009639?logo=nginx&logoColor=white)
-[![SynapseAPI](https://img.shields.io/badge/SynapseAPI-0.9.7%2B-7B3FE4)](https://github.com/Toasted-ctrl/SynapseAPI)
+[![SynapseAPI](https://img.shields.io/badge/SynapseAPI-0.9.10%2B-7B3FE4)](https://github.com/Toasted-ctrl/SynapseAPI)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 > [!NOTE]
@@ -35,7 +35,7 @@ Mobile browsers are the primary target: every page is designed to work well on a
   </tr>
   <tr>
     <td><img src="images/DECISION_AGENT_RESULT.png" alt="A decision agent run on a state, with the answer to its question" width="250"></td>
-    <td><img src="images/SETTINGS.png" alt="Settings in the mint-green Funky theme, with pastel cards, chunky outlines and the Light, Dark, Funky and System theme picker" width="250"></td>
+    <td><img src="images/SETTINGS.png" alt="Settings in the mint-green Funky theme, with pastel cards, chunky outlines, the Light, Dark, Funky and System theme picker, and the Log out button" width="250"></td>
     <td><img src="images/SETTINGS_USAGE.png" alt="Usage statistics in the Dark theme, showing this month's spend split into tokens and transcription, tokens used broken down into input, cache read and output, and the audio transcribed" width="250"></td>
   </tr>
   <tr>
@@ -74,10 +74,10 @@ Mobile browsers are the primary target: every page is designed to work well on a
 
   Both sections are hidden from other users, and the API checks admin rights itself.
 - **Themes** — choose **Light** for periwinkle paper and fruit-sweet accents, **Dark** for the same editorial styling on midnight-periwinkle surfaces, or **System** to follow your device's light or dark preference. **Funky** keeps the mint-green canvas but adds pastel colour washes, lilac cards, aubergine outlines, chunky offset shadows and candy-bright pink, violet and orange accents. Every theme uses the same square geometry, Inter body text, JetBrains Mono controls and a different colour for each navigation section.
-- **Settings** — pick a theme and open two pages:
+- **Settings** — pick a theme, log out, and open two pages:
   - **Personal** — your name and user ID, with a button to copy the ID (others need it to share an agent with you). Under Access it shows whether you may use audio transcription; if not, ask an admin.
   - **Usage statistics** — what you've spent this calendar month (UTC), how many tokens you've used (broken down into input, cache read and output), and whether you have a monthly spend limit. If you can transcribe, spend is split into tokens and transcription, and the page shows how much audio you've transcribed. With a limit, you also see how much of it you've used and how much is left. If your limit is $0, the page tells you that spending is disabled and to contact your Administrator.
-- **Google login** — authentication via Google OAuth.
+- **Google login** — authentication via Google OAuth. Logging out from Settings ends the session on the server too, not only in the browser.
 
 ## Mobile first
 
@@ -92,7 +92,7 @@ React 19, TypeScript, Tailwind CSS v4 (with the typography plugin), Vite, React 
 ### Prerequisites
 
 - Node.js 22+
-- A running SynapseAPI backend, version 0.9.7 or later (0.9.7 adds the User Privileges endpoints for spend limits and transcription access, 0.9.5 the transcription endpoint behind voice input, and 0.9.4 the spend and transcription figures), and an API key for it
+- A running SynapseAPI backend, version 0.9.10 or later (0.9.10 merges the User Privileges endpoints into one `GET` and `PATCH` on `/admin/users/{user_id}/privileges`, 0.9.9 adds logout, 0.9.7 adds the User Privileges endpoints for spend limits and transcription access, 0.9.5 the transcription endpoint behind voice input, and 0.9.4 the spend and transcription figures), and an API key for it
 
 ### Development
 

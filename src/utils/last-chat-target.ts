@@ -60,3 +60,13 @@ export function writeLastChatTarget(target: LastChatTarget) {
         // Storage can be full or blocked; remembering the choice is only a convenience
     }
 }
+
+// On logout, so the next person to sign in on this browser doesn't see the last agent's name
+export function forgetLastChatTarget() {
+    try {
+        localStorage.removeItem(STORAGE_KEY)
+        localStorage.removeItem(LEGACY_MODEL_KEY)
+    } catch {
+        // Storage can be blocked; there is then nothing remembered to forget
+    }
+}
