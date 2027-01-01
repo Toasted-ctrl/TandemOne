@@ -7,7 +7,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-22%2B-5FA04E?logo=nodedotjs&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![nginx](https://img.shields.io/badge/nginx-009639?logo=nginx&logoColor=white)
-[![SynapseAPI](https://img.shields.io/badge/SynapseAPI-0.9.7%2B-7B3FE4)](https://github.com/Toasted-ctrl/SynapseAPI)
+[![SynapseAPI](https://img.shields.io/badge/SynapseAPI-0.9.10%2B-7B3FE4)](https://github.com/Toasted-ctrl/SynapseAPI)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 > [!NOTE]
@@ -92,7 +92,7 @@ React 19, TypeScript, Tailwind CSS v4 (with the typography plugin), Vite, React 
 ### Prerequisites
 
 - Node.js 22+
-- A running SynapseAPI backend, version 0.9.7 or later (0.9.7 adds the User Privileges endpoints for spend limits and transcription access, 0.9.5 the transcription endpoint behind voice input, and 0.9.4 the spend and transcription figures), and an API key for it
+- A running SynapseAPI backend, version 0.9.10 or later (0.9.10 merges the User Privileges endpoints into one `GET` and `PATCH` on `/admin/users/{user_id}/privileges`, 0.9.9 adds logout, 0.9.7 adds the User Privileges endpoints for spend limits and transcription access, 0.9.5 the transcription endpoint behind voice input, and 0.9.4 the spend and transcription figures), and an API key for it
 
 ### Development
 
