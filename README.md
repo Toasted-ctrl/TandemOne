@@ -35,7 +35,7 @@ Mobile browsers are the primary target: every page is designed to work well on a
   </tr>
   <tr>
     <td><img src="images/DECISION_AGENT_RESULT.png" alt="A decision agent run on a state, with the answer to its question" width="250"></td>
-    <td><img src="images/SETTINGS.png" alt="Settings in the mint-green Funky theme, with pastel cards, chunky outlines and the Light, Dark, Funky and System theme picker" width="250"></td>
+    <td><img src="images/SETTINGS.png" alt="Settings in the mint-green Funky theme, with pastel cards, chunky outlines, the Light, Dark, Funky and System theme picker, and the Log out button" width="250"></td>
     <td><img src="images/SETTINGS_USAGE.png" alt="Usage statistics in the Dark theme, showing this month's spend split into tokens and transcription, tokens used broken down into input, cache read and output, and the audio transcribed" width="250"></td>
   </tr>
   <tr>
