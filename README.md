@@ -74,10 +74,10 @@ Mobile browsers are the primary target: every page is designed to work well on a
 
   Both sections are hidden from other users, and the API checks admin rights itself.
 - **Themes** — choose **Light** for periwinkle paper and fruit-sweet accents, **Dark** for the same editorial styling on midnight-periwinkle surfaces, or **System** to follow your device's light or dark preference. **Funky** keeps the mint-green canvas but adds pastel colour washes, lilac cards, aubergine outlines, chunky offset shadows and candy-bright pink, violet and orange accents. Every theme uses the same square geometry, Inter body text, JetBrains Mono controls and a different colour for each navigation section.
-- **Settings** — pick a theme and open two pages:
+- **Settings** — pick a theme, log out, and open two pages:
   - **Personal** — your name and user ID, with a button to copy the ID (others need it to share an agent with you). Under Access it shows whether you may use audio transcription; if not, ask an admin.
   - **Usage statistics** — what you've spent this calendar month (UTC), how many tokens you've used (broken down into input, cache read and output), and whether you have a monthly spend limit. If you can transcribe, spend is split into tokens and transcription, and the page shows how much audio you've transcribed. With a limit, you also see how much of it you've used and how much is left. If your limit is $0, the page tells you that spending is disabled and to contact your Administrator.
-- **Google login** — authentication via Google OAuth.
+- **Google login** — authentication via Google OAuth. Logging out from Settings ends the session on the server too, not only in the browser.
 
 ## Mobile first
 

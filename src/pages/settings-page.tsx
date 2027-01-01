@@ -1,7 +1,8 @@
-import { useEffect, type KeyboardEvent } from "react"
+import { useEffect, useState, type KeyboardEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { AppHeader } from "../components/app-header"
 import { getUser } from "../services/get-user"
+import { logoutUser } from "../services/logout-user"
 import { useTheme, type ThemePreference } from "../theme"
 
 const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
@@ -14,10 +15,24 @@ const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
 export function SettingsPage() {
     const navigate = useNavigate()
     const { preference, setTheme } = useTheme()
+    const [loggingOut, setLoggingOut] = useState(false)
+    const [logoutError, setLogoutError] = useState<string | null>(null)
 
     useEffect(() => {
         getUser().catch(() => navigate("/login", { replace: true }))
     }, [navigate])
+
+    async function handleLogout() {
+        setLoggingOut(true)
+        setLogoutError(null)
+        try {
+            await logoutUser()
+            navigate("/login", { replace: true })
+        } catch (error) {
+            setLogoutError(error instanceof Error ? error.message : "Failed to log out")
+            setLoggingOut(false)
+        }
+    }
 
     function handleThemeKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
         if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return
@@ -129,7 +144,26 @@ export function SettingsPage() {
                     </div>
                 </div>
 
-                <p className="mt-8 text-center text-xs text-ui-500">
+                <div className="mt-8 flex flex-col items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        disabled={loggingOut}
+                        className="flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-red-400 transition hover:bg-red-500/10 disabled:pointer-events-none disabled:opacity-50"
+                    >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <path d="M16 17l5-5-5-5" />
+                            <path d="M21 12H9" />
+                        </svg>
+                        {loggingOut ? "Logging out…" : "Log out"}
+                    </button>
+                    {logoutError && (
+                        <p role="alert" className="text-xs text-red-400">{logoutError}</p>
+                    )}
+                </div>
+
+                <p className="mt-6 text-center text-xs text-ui-500">
                     <Link to="/terms" state={{ from: "settings" }} className="text-ui-400 underline underline-offset-2 transition-colors hover:text-ui-50">
                         Terms of Service
                     </Link>
